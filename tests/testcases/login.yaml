@@ -1,0 +1,21 @@
+case:
+  name: "管理员登录成功"
+  description: "用账号密码登录，校验返回码与消息，并提取token供后续用例使用"
+  steps:
+    - send_post:
+        url: "${base_url}/admin-api/login"
+        json:
+          username: "admin"
+          password: "j1YgZz0Fcc7Ftj4wnGzg39kVcZKp5iRZB8q7vGHpGk8qoRbON1HkAI+YvQwe6dmaXImugIxPzjooFoe8TFuAofn+DcmwDzOKnBaKC9A2YVixWKvHrwqYBdHR6Art0H0rmqu/OSA5kQF2NDQhxnEUwiIO3kZrVV0Dhglcg7xzzqEw/fFujSfh27UbAjjn9klBHeWX1ofGUogXzXLvDIEZke9ADb/CLJe1qA47Vxo+voGb0zKTsCbd3NVKU/cIrcXiLYWmz7kzrOTMIaSh5GkV3XzUwefGe4PEmjqAh+tyDzNdwVM31RMUbiTe1tK2PF3BA0odvREV9RA7X8nbzSHhaA=="
+          code: ""
+    - assert_status: 200
+    - assert_jsonpath:
+        path: "$.code"
+        expected: 200
+    - assert_jsonpath:
+        path: "$.msg"
+        expected: "操作成功"
+    - extract:
+        name: token
+        jsonpath: "$.token"
+    - log: "登录成功，token = ${token}"

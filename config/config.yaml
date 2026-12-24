@@ -1,0 +1,14 @@
+environments:
+  vland:
+    base_url: "https://tec.vlanddigital.com/model-hub-api"
+    timeout: 15
+    headers:
+      Accept: "application/json"
+      Content-Type: "application/json"
+    variables:
+      mobile: "13800138000"
+      email: "auto-test@example.com"
+      sms_code: "123456"
+      initial_password: "请从邮件获取初始密码后填入"
+      admin_username: "admin"
+      admin_password: "j1YgZz0Fcc7Ftj4wnGzg39kVcZKp5iRZB8q7vGHpGk8qoRbON1HkAI+YvQwe6dmaXImugIxPzjooFoe8TFuAofn+DcmwDzOKnBaKC9A2YVixWKvHrwqYBdHR6Art0H0rmqu/OSA5kQF2NDQhxnEUwiIO3kZrVV0Dhglcg7xzzqEw/fFujSfh27UbAjjn9klBHeWX1ofGUogXzXLvDIEZke9ADb/CLJe1qA47Vxo+voGb0zKTsCbd3NVKU/cIrcXiLYWmz7kzrOTMIaSh5GkV3XzUwefGe4PEmjqAh+tyDzNdwVM31RMUbiTe1tK2PF3BA0odvREV9RA7X8nbzSHhaA=="

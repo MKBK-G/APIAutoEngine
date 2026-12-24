@@ -1,0 +1,105 @@
+case:
+  name: "企业入驻全流程"
+  description: "企业申请入驻 -> 运营审核通过 -> 查询进度 -> 企业登录"
+
+  steps:
+    - gen_timestamp:
+        name: "timestamp"
+
+    # ========== 阶段一：企业端申请入驻 ==========
+    - log: "===== 阶段一：企业端申请入驻 ====="
+    - send_post:
+        url: "${base_url}/admin-api/potral/home/company"
+        json:
+          companyName: "自动化测试企业${timestamp}"
+          unifiedSocialCreditCode: "91110000AT${timestamp}"
+          businessLicense: "https://example.com/license.jpg"
+          registeredProvince: "北京市"
+          registeredCity: "北京市"
+          districtCounty: "海淀区"
+          industry: "INFORMATION_TECHNOLOGY_SOFTWARE"
+          staffSize: "BETWEEN_20_AND_99"
+          officeAddress: "北京市海淀区测试路1号"
+          contactName: "张三"
+          contactPosition: "技术总监"
+          contactPhone: "${mobile}"
+          smsCode: "${sms_code}"
+          contactEmail: "${email}"
+    - assert_status: 200
+    - assert_jsonpath: { path: "$.code", expected: 200 }
+    - extract: { name: application_id, jsonpath: "$.data" }
+    - log: "申请成功，申请ID = ${application_id}"
+
+    # ========== 阶段二：运营端登录 ==========
+    - log: "===== 阶段二：运营端登录 ====="
+    - send_post:
+        url: "${base_url}/admin-api/login"
+        json:
+          username: "${admin_username}"
+          password: "${admin_password}"
+          code: ""
+    - assert_status: 200
+    - assert_jsonpath: { path: "$.code", expected: 200 }
+    - extract: { name: admin_token, jsonpath: "$.token" }
+    - log: "运营端登录成功，token = ${admin_token}"
+
+    # ========== 阶段三：运营端查询并审核 ==========
+    - log: "===== 阶段三：运营端查询入驻申请 ====="
+    - send_post:
+        url: "${base_url}/admin-api/ops/companyEntryApply/page"
+        headers:
+          Authorization: "Bearer ${admin_token}"
+        json:
+          pageNum: 1
+          pageSize: 10
+          companyName: "自动化测试企业${timestamp}"
+          auditStatus: "PENDING_REVIEW"
+    - assert_status: 200
+    - assert_jsonpath: { path: "$.code", expected: 200 }
+    - extract: { name: apply_id, jsonpath: "$.data.list[0].id" }
+    - extract: { name: apply_company, jsonpath: "$.data.list[0].companyName" }
+    - extract: { name: apply_credit_code, jsonpath: "$.data.list[0].unifiedSocialCreditCode" }
+    - log: "查到申请：ID=${apply_id}, 企业=${apply_company}, 信用代码=${apply_credit_code}"
+
+    - log: "===== 校验企业名与信用代码一致性 ====="
+    - assert_jsonpath: { path: "$.data.list[0].companyName", expected: "自动化测试企业${timestamp}" }
+    - assert_jsonpath: { path: "$.data.list[0].unifiedSocialCreditCode", expected: "91110000AT${timestamp}" }
+
+    - log: "===== 审核通过 ====="
+    - send_post:
+        url: "${base_url}/admin-api/ops/companyEntryApply/audit"
+        headers:
+          Authorization: "Bearer ${admin_token}"
+        json:
+          id: "${apply_id}"
+          passed: true
+          remark: "自动化测试审核通过"
+    - assert_status: 200
+    - assert_jsonpath: { path: "$.code", expected: 200 }
+
+    # ========== 阶段四：企业端查询申请进度（步骤5-7） ==========
+    - log: "===== 阶段四：企业端查询申请进度 ====="
+    - send_get:
+        url: "${base_url}/admin-api/portal/home/company/progress"
+        params:
+          keyword: "${mobile}"
+    - assert_status: 200
+    - assert_jsonpath: { path: "$.code", expected: 200 }
+    - extract: { name: apply_no, jsonpath: "$.data.applicationNo" }
+    - log: "申请编号 = ${apply_no}"
+    - log: "===== 步骤7：校验申请已通过 ====="
+    - assert_jsonpath: { path: "$.data.auditStatus", expected: "APPROVED" }
+
+    # ========== 阶段五：企业端登录（步骤9-11） ==========
+    # 步骤8「从邮箱获取初始密码」需人工填入 config.yaml 的 initial_password
+    - log: "===== 阶段五：企业端登录（手机号+初始密码） ====="
+    - send_post:
+        url: "${base_url}/admin-api/login"
+        json:
+          username: "${mobile}"
+          password: "${initial_password}"
+          code: ""
+    - assert_status: 200
+    - assert_jsonpath: { path: "$.code", expected: 200 }
+    - extract: { name: company_token, jsonpath: "$.token" }
+    - log: "步骤11：企业端登录成功，进入企业工作台，token = ${company_token}"

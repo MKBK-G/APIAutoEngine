@@ -1,14 +1,42 @@
+# 多环境配置：键名即 --env 的取值，新增环境在此追加同名节点即可
 environments:
   vland:
+    # 接口根地址，会被注入变量池，用例中通过 ${base_url} 引用
     base_url: "https://tec.vlanddigital.com/model-hub-api"
+    # 单次请求默认超时（秒）
     timeout: 15
+    # 环境级公共请求头，作用于该环境的所有请求
     headers:
       Accept: "application/json"
       Content-Type: "application/json"
+    # 用例级变量池初始值，用例执行中可通过 set_var / extract 覆盖或新增
     variables:
+      # 企业入驻时使用的联系人手机号（同时用于进度查询与登录）
       mobile: "13800138000"
+      # 联系人邮箱
       email: "auto-test@example.com"
+      # 短信验证码（测试环境固定值）
       sms_code: "123456"
+      # 企业初始密码：需从入驻通过后的邮件中获取后填入，否则企业登录步骤会失败
       initial_password: "请从邮件获取初始密码后填入"
+      # 运营端账号
       admin_username: "admin"
+      # 运营端密码（加密串）
       admin_password: "j1YgZz0Fcc7Ftj4wnGzg39kVcZKp5iRZB8q7vGHpGk8qoRbON1HkAI+YvQwe6dmaXImugIxPzjooFoe8TFuAofn+DcmwDzOKnBaKC9A2YVixWKvHrwqYBdHR6Art0H0rmqu/OSA5kQF2NDQhxnEUwiIO3kZrVV0Dhglcg7xzzqEw/fFujSfh27UbAjjn9klBHeWX1ofGUogXzXLvDIEZke9ADb/CLJe1qA47Vxo+voGb0zKTsCbd3NVKU/cIrcXiLYWmz7kzrOTMIaSh5GkV3XzUwefGe4PEmjqAh+tyDzNdwVM31RMUbiTe1tK2PF3BA0odvREV9RA7X8nbzSHhaA=="
+  perf:
+    # perf 环境根地址：接口路径以 /enterprise、/admin-api 开头，故只写到域名
+    base_url: "https://shtokens-perf.vlanddigital.com"
+    # 单次请求默认超时（秒）
+    timeout: 15
+    # 环境级公共请求头，作用于该环境的所有请求
+    headers:
+      Accept: "application/json"
+      Content-Type: "application/json"
+    # 该环境用例变量池
+    variables:
+      # 企业端登录账号（前置条件 1）
+      company_username: "19175452364"
+      # 企业端登录密码
+      company_password: "7fk7cmqU"
+      # 对话提示词（操作步骤 2）
+      chat_prompt: "你好"

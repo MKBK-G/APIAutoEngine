@@ -1,21 +1,33 @@
+# 用例格式说明：
+#   case: 用例体（也可省略该层，直接写 name/steps）
+#     name / description: 用例名与说明，name 会打印到日志
+#     steps: 按顺序执行的关键字列表，每项为「关键字名: 参数」
+#   参数中的 ${xxx} 会在执行前被替换为变量池中的值
 case:
   name: "管理员登录成功"
   description: "用账号密码登录，校验返回码与消息，并提取token供后续用例使用"
   steps:
+    # 发送登录请求；url 中的 ${base_url} 来自 config.yaml 环境配置
     - send_post:
         url: "${base_url}/admin-api/login"
         json:
           username: "admin"
           password: "j1YgZz0Fcc7Ftj4wnGzg39kVcZKp5iRZB8q7vGHpGk8qoRbON1HkAI+YvQwe6dmaXImugIxPzjooFoe8TFuAofn+DcmwDzOKnBaKC9A2YVixWKvHrwqYBdHR6Art0H0rmqu/OSA5kQF2NDQhxnEUwiIO3kZrVV0Dhglcg7xzzqEw/fFujSfh27UbAjjn9klBHeWX1ofGUogXzXLvDIEZke9ADb/CLJe1qA47Vxo+voGb0zKTsCbd3NVKU/cIrcXiLYWmz7kzrOTMIaSh5GkV3XzUwefGe4PEmjqAh+tyDzNdwVM31RMUbiTe1tK2PF3BA0odvREV9RA7X8nbzSHhaA=="
+          # 图形/短信验证码，测试环境传空串即可
           code: ""
+    # 断言 HTTP 状态码为 200
     - assert_status: 200
+    # 断言业务返回码 code == 200（后端统一响应体约定）
     - assert_jsonpath:
         path: "$.code"
         expected: 200
+    # 断言提示信息为「操作成功」
     - assert_jsonpath:
         path: "$.msg"
         expected: "操作成功"
+    # 从响应中提取 token 存入变量池，后续步骤可用 ${token} 引用
     - extract:
         name: token
         jsonpath: "$.token"
+    # 打印最终 token，便于排查（日志中会出现明文 token）
     - log: "登录成功，token = ${token}"

@@ -1,8 +1,10 @@
+# 用例格式说明同 login.yaml：steps 按顺序执行，${xxx} 在执行前被替换为变量值
 case:
   name: "企业入驻全流程"
   description: "企业申请入驻 -> 运营审核通过 -> 查询进度 -> 企业登录"
 
   steps:
+    # 生成唯一时间戳，用于构造不重复的企业名与统一社会信用代码
     - gen_timestamp:
         name: "timestamp"
 
@@ -27,6 +29,7 @@ case:
           contactEmail: "${email}"
     - assert_status: 200
     - assert_jsonpath: { path: "$.code", expected: 200 }
+    # 提取入驻申请 ID，后续审核时作为主键使用
     - extract: { name: application_id, jsonpath: "$.data" }
     - log: "申请成功，申请ID = ${application_id}"
 
@@ -56,6 +59,7 @@ case:
           auditStatus: "PENDING_REVIEW"
     - assert_status: 200
     - assert_jsonpath: { path: "$.code", expected: 200 }
+    # 从分页结果中取第一条（刚提交的申请）的 ID 与关键字段
     - extract: { name: apply_id, jsonpath: "$.data.list[0].id" }
     - extract: { name: apply_company, jsonpath: "$.data.list[0].companyName" }
     - extract: { name: apply_credit_code, jsonpath: "$.data.list[0].unifiedSocialCreditCode" }

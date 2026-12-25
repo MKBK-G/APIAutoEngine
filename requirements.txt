@@ -1,4 +1,8 @@
+# 测试框架
 pytest>=7.0
+# HTTP 请求库，由 core/http_client.py 使用
 requests>=2.28
+# 解析 YAML 用例与环境配置
 PyYAML>=6.0
+# 断言/提取关键字使用的 JSONPath 实现（含扩展语法）
 jsonpath-ng>=1.5.3

@@ -1,0 +1,25 @@
+# 用例：企业端_应用生文模型调用
+# 前置条件（需人工/数据准备，用例不重复执行）：
+#   1. 企业端账号可登录
+#   2. 资源管理 -> 模型范围控制：选择全部标签，部门表单勾选全选
+#   3. 额度管理 -> 去充值 -> 发起充值（金额 100 + 上传凭证）-> 提交等待确认
+#   4. 运营端登录 -> 充值管理 -> 凭证核对台确认到账入积分
+#   5. 企业端额度管理确认「企业积分余额」增加 1000
+# 本用例覆盖操作步骤：模型广场取已授权模型 -> 逐个调用（发送「你好」）-> 校验调用成功
+case:
+  name: "企业端_应用生文模型调用"
+  description: "登录企业端，拉取已授权生文模型，逐个发送「你好」并校验助手回复已落库"
+  steps:
+    # 该用例只适用于 perf 环境；默认 --env vland 时自动 skip，避免误跑
+    - skip_unless_base_url: "shtokens-perf.vlanddigital.com"
+    # 企业端登录：token 存入 ${company_token}，后续请求自动带 Bearer 头
+    - company_login:
+        username: "${company_username}"
+        password: "${company_password}"
+    # 模型广场：拉取已授权的生文模型列表，存入 ${chat_models}
+    - fetch_chat_models:
+        models_var: "chat_models"
+    # 逐个模型：建会话 -> 发「你好」-> 校验 SSE 以 done 收尾 -> 回查助手回复非空
+    - call_all_chat_models:
+        content: "${chat_prompt}"
+        timeout: 120

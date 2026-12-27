@@ -1,0 +1,33 @@
+case:
+  name: API-R-KEY-TX-VISIBLE｜腾讯云企业范围与当前管理员本人授权标志
+  description: 同轮以腾讯云企业范围为全集，核 NORMAL 渠道与唯一 ID。逐模型提取原布尔值，不要求本人已授权。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - company_models: {vendor: TENCENT_CLOUD}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - normal_catalog: {channel: NORMAL}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - match_personal: {channel: NORMAL}
+  # 下列路径逐个作用于已唯一关联的单行投影。保留原末步及 false。
+  - extract:
+      name: authorized
+      jsonpath: $.data[0].authorized
+contract:
+  编号: API-R-KEY-TX-VISIBLE
+  模块: 回归场景
+  角色: [企业端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: KEY
+  前序: [API-03M-E-TX, API-00-E, API-KEY-E-MODEL]
+  复用区间:
+  - {来源: API-03M-E-TX, 起: 1, 止: 3}
+  - {来源: API-00-E, 起: 4, 止: 6}
+  - {来源: API-KEY-E-MODEL, 起: 7, 止: 10}
+  核对: 企业启用和本人授权布尔值分别记录。允许本人列表另有其他范围模型。
+  不覆盖: 不访问密钥或掩码，不核普通员工或实际调用，不把 false 改判为已授权。
+  清理: 仅本轮内存，结束释放会话与变量。

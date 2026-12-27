@@ -1,0 +1,34 @@
+case:
+  name: API-R-03M-ALI｜阿里云当前部门的已勾选模型
+  description: 同轮身份先固定部门。以独立 NORMAL 广场的部门授权为前提，核全部同厂商企业模型，不从实际勾选中挑选。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - bind_department: {role: ENTERPRISE_ADMIN}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - normal_catalog: {channel: NORMAL}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - company_models: {vendor: ALIYUN}
+  - require_department_grant: {control_scope: DEPT}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - assert_checked: {enterprise_enabled: true, dept_enabled: true}
+contract:
+  编号: API-R-03M-ALI
+  模块: 回归场景
+  角色: [企业端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: 03M
+  前序: [API-A-E, API-00-E, API-03M-E-ALI, API-03M-E-ALI-DEPT]
+  复用区间:
+  - {来源: API-A-E, 起: 1, 止: 3}
+  - {来源: API-00-E, 起: 4, 止: 6}
+  - {来源: API-03M-E-ALI, 起: 7, 止: 10}
+  - {来源: API-03M-E-ALI-DEPT, 起: 11, 止: 13}
+  核对: 同企业当前部门及全量模型原类型唯一关联，须有独立授权依据，两侧启用、目标部门已勾选并核对全部映射。
+  不覆盖: 缺前提阻塞。不能推断普通员工或实际调用能力。
+  清理: 仅本轮内存，结束释放会话与变量。

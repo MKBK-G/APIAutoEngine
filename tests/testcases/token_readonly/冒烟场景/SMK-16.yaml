@@ -1,0 +1,46 @@
+case:
+  name: SMK-16｜企业发起充值申请
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。原第 4 步，存在待核对订单。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: cid
+      jsonpath: $.data.companyId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].companyId
+      expected: ${cid}
+  - assert_jsonpath:
+      path: $.data[0].status
+      expected: PENDING_CHECK
+contract:
+  编号: SMK-16
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: '02'
+  前序:
+  - API-A-E
+  - API-02-E-PENDING
+  复用区间:
+  - 来源: API-A-E
+    起: 1
+    止: 3
+  - 来源: API-02-E-PENDING
+    起: 4
+    止: 7
+  已见及来源: 用户尚无完整充值入账闭环证据。
+  核对: 本企业标识与订单申请归属相同，待核对不等于余额变更。
+  不覆盖: 不发起、不上传。无同原单运营证据及前后快照。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-16.md

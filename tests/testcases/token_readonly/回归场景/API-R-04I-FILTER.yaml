@@ -1,0 +1,37 @@
+case:
+  name: API-R-04I-FILTER｜失败流水筛选
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。腾讯云近七天失败记录。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].cloudVendor
+      expected: TENCENT_CLOUD
+  - assert_jsonpath:
+      path: $.data[0].callStatus
+      expected: FAILED
+  - extract:
+      name: call
+      jsonpath: $.data[0].callId
+contract:
+  编号: API-R-04I-FILTER
+  模块: 回归场景
+  角色:
+  - 运营端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: 04I
+  前序:
+  - API-04I-O
+  复用区间:
+  - 来源: API-04I-O
+    起: 1
+    止: 5
+  已见及来源: 用户实见两次图片错误，原记录未定位。
+  核对: 仅检查过滤状态和厂商，取调用标识。
+  不覆盖: 不可关联至用户图片错误，不证明无预扣。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 未实跑，未保留原响应。仅参考同编号端内证据。

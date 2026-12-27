@@ -1,0 +1,39 @@
+case:
+  name: API-RV-O-TX｜厂商对账｜腾讯云本月 L1 区平台总览
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。东八区当月，厂商、月份、平台显式传入。只查平台展示，不手动拉取或同步厂商账单。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/ops/vendor-reconciliation/overview
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        cloudVendor: TENCENT_CLOUD
+        billMonth: ${month}
+        platform: 1
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.cloudVendor
+      expected: TENCENT_CLOUD
+  - assert_jsonpath:
+      path: $.data.billMonth
+      expected: ${month}
+  - assert_jsonpath:
+      path: $.data.platform
+      expected: 1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-RV-O-TX
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: object
+  必核字段:
+  - connected
+  前序: []
+  末尾提取数: 0

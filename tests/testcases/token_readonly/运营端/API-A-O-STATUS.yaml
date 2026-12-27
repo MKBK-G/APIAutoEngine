@@ -1,0 +1,28 @@
+case:
+  name: API-A-O-STATUS｜入口｜本次会话可登录标志
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。仅证明当前会话状态，角色范围另用运营专属统计印证。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/account/status
+      headers:
+        Authorization: Bearer ${session_token}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.canLogin
+      expected: true
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-A-O-STATUS
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: object
+  必核字段: []
+  前序: []
+  末尾提取数: 0

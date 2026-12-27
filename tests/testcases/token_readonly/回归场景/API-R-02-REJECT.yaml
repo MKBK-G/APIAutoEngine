@@ -1,0 +1,55 @@
+case:
+  name: API-R-02-REJECT｜两端驳回筛选
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。两端首行同单。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].status
+      expected: REJECTED
+  - extract:
+      name: order
+      jsonpath: $.data[0].rechargeRecordId
+  - extract:
+      name: company
+      jsonpath: $.data[0].companyId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].rechargeRecordId
+      expected: ${order}
+  - assert_jsonpath:
+      path: $.data[0].companyId
+      expected: ${company}
+  - assert_jsonpath:
+      path: $.data[0].status
+      expected: REJECTED
+contract:
+  编号: API-R-02-REJECT
+  模块: 回归场景
+  角色:
+  - 运营端
+  - 企业端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: '02'
+  前序:
+  - API-02-O-REJECT
+  - API-02-E-REJECT
+  复用区间:
+  - 来源: API-02-O-REJECT
+    起: 1
+    止: 5
+  - 来源: API-02-E-REJECT
+    起: 6
+    止: 10
+  已见及来源: 用户尚无完整充值入账闭环证据。
+  核对: 核对同一订单和企业的状态。
+  不覆盖: 不上传、不驳回、不重提。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑

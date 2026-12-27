@@ -1,0 +1,33 @@
+case:
+  name: API-05-G-LAST｜监管总览｜上一自然月
+  description: 仅工作台当前测试环境。独占政府端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。闭合月单独判断，不将跨月变化视为数据泄漏。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/government/dashboard/core-metrics
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        range: LAST_MONTH
+        usageScope: ALL
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.totalCompanyCount
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-05-G-LAST
+  模块: 政府端
+  阶段: 回归
+  级别: P1
+  风险: 仅离线校验
+  响应: object
+  必核字段: []
+  前序:
+  - API-A-G
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

@@ -1,0 +1,73 @@
+case:
+  name: SMK-08｜AI 视频生成主链路与异步结算
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。仅复用原场景的历史记录核对，需同厂商、同渠道、同一笔视频样本。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].capability
+      expected: VIDEO
+  - assert_jsonpath:
+      path: $.data[0].callStatus
+      expected: SUCCESS
+  - extract:
+      name: call
+      jsonpath: $.data[0].callId
+  - extract:
+      name: points
+      jsonpath: $.data[0].pointsConsumption
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].callId
+      expected: ${call}
+  - assert_jsonpath:
+      path: $.data[0].pointsConsumption
+      expected: ${points}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].cloudVendor
+      expected: TENCENT_CLOUD
+  - assert_jsonpath:
+      path: $.data[0].callId
+      expected: ${call}
+  - assert_jsonpath:
+      path: $.data[0].callStatus
+      expected: SUCCESS
+contract:
+  编号: SMK-08
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  - 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: 04V
+  前序:
+  - API-04V-E
+  - API-04V-E-COST
+  - API-04-O-TX
+  复用区间:
+  - 来源: API-04V-E
+    起: 1
+    止: 6
+  - 来源: API-04V-E-COST
+    起: 7
+    止: 10
+  - 来源: API-04-O-TX
+    起: 11
+    止: 15
+  已见及来源: 用户实见一次视频成功和双侧记录，预估与实扣存在差异，原因未确认。
+  核对: 以企业调用号连接消耗与运营首行，核对能力、调用状态、同笔积分；错位只标缺样本。
+  不覆盖: 不生成、不下载、不建会话。缺历史价版、计量、预冻结、舍入与同期流水，不作差额归因。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-08.md

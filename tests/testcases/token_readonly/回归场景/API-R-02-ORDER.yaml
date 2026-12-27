@@ -1,0 +1,30 @@
+case:
+  name: API-R-02-ORDER｜已确认充值同单同轮核对
+  description: 预定首个单号唯一且具有正式轮次的已确认样本。仅按原单号定向查一次，核唯一同轮的企业、状态、金额与积分，不按位置替换。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - select_order: {status: CONFIRMED}
+  - take_field: {name: rechargeRecordId, field: rechargeRecordId}
+  - take_field: {name: submissionSequence, field: submissionSequence}
+  - take_field: {name: rechargeAmount, field: rechargeAmount}
+  - take_field: {name: convertedPoints, field: convertedPoints}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - linked_order: {status: CONFIRMED}
+  - strict_links: {positive: true}
+contract:
+  编号: API-R-02-ORDER
+  模块: 回归场景
+  角色: [运营端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费同轮只读元数据，禁止写入、模型调用、支付、通知、凭证或正文访问
+  对照: '02'
+  前序: [API-02-O, API-02-O-DETAIL]
+  复用区间:
+  - {来源: API-02-O, 起: 1, 止: 7}
+  - {来源: API-02-O-DETAIL, 起: 8, 止: 11}
+  核对: 功能与严格标识类型分别记录。固定对象后不以比对结果改选，不改写原始类型。
+  不覆盖: 缺轮次阻塞，不能推断折算率、实付、到账或幂等。
+  清理: 仅内存核对，关闭会话，清空变量与原始标识。

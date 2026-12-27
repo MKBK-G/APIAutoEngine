@@ -1,0 +1,28 @@
+case:
+  name: API-R-00-DX｜斗象上架首行与首个有效日期样本
+  description: 同轮分页按原序固定首行和首个有效日期模型，先定样再核同厂商详情。重合仅消费一次。严格标识与无损关联分列。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - select_listed: {vendor: DOUXIANG_TECH, status: LISTED, page_size: 10}
+  - extract: {name: model, jsonpath: '$.data[0].id'}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - compare_selected: {vendor: DOUXIANG_TECH, status: LISTED}
+  - require_effective: {exact: true}
+  - assert_int64: {positive: true}
+contract:
+  编号: API-R-00-DX
+  模块: 回归场景
+  角色: [运营端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费同轮元数据，不读密钥、调用模型、改价或写业务
+  对照: '00'
+  前序: [API-00-O-DX, API-00-O-DX-DETAIL]
+  复用区间:
+  - {来源: API-00-O-DX, 起: 1, 止: 4}
+  - {来源: API-00-O-DX-DETAIL, 起: 5, 止: 9}
+  核对: 核稳定总量、厂商、状态、原类型唯一标识、编码、能力与渠道。首行日期形态独列，预选有效日期须与同模型详情原串相等。
+  不覆盖: 缺有效样本阻塞。两个空值不算有效日期相等，功能关联不改变严格正 int64。未证实部署版、实际生效时刻或成交价。
+  清理: 只在本轮内存核必要字段，关闭会话，不留标识或原报文。

@@ -1,0 +1,38 @@
+case:
+  name: API-A-E｜统一身份｜当前企业成员
+  description: 仅工作台当前测试环境。独占企业端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。只接受预先绑定企业及预期角色。比较归属，不记录人员信息。管理员与普通成员不得互代。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/enterprise/employee/current
+      headers:
+        Authorization: Bearer ${session_token}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.status
+      expected: NORMAL
+  - extract:
+      name: observed
+      jsonpath: $.data
+  - extract:
+      name: company
+      jsonpath: $.data.companyId
+  - extract:
+      name: role
+      jsonpath: $.data.role
+contract:
+  编号: API-A-E
+  模块: 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: object
+  必核字段:
+  - role
+  - companyId
+  - deptId
+  前序: []
+  末尾提取数: 2
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

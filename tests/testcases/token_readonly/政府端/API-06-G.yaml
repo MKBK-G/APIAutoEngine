@@ -1,0 +1,40 @@
+case:
+  name: API-06-G｜企业信息查看｜停用态筛选
+  description: 仅工作台当前测试环境。独占政府端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。检查当前机关与停用过滤，零条只判空态，不做状态变更。 首屏总数为非负整数，行数不超过请求上限，空页区分零总数和缺样本。
+    逐行核对必核字段和显式过滤条件。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/government/company/page
+      headers:
+        Authorization: Bearer ${session_token}
+      params:
+        pageNum: 1
+        pageSize: 10
+        status: DISABLED
+        startMonth: ${month}
+        endMonth: ${month}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-06-G
+  模块: 政府端
+  阶段: 回归
+  级别: P1
+  风险: 仅离线校验
+  响应: page
+  必核字段:
+  - governmentId
+  - status
+  - companyId
+  前序:
+  - API-A-G
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

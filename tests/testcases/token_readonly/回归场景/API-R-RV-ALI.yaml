@@ -1,0 +1,31 @@
+case:
+  name: API-R-RV-ALI｜阿里云已有同步记录与区平台当月总览
+  description: 同轮仅消费原厂商记录首页和总览。保留首行成功、当月及响应平台整数 1，差额运算独立观察。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - sync_page: {vendor: ALIYUN}
+  - assert_jsonpath: {path: '$.data[0].status', expected: SUCCESS}
+  - extract: {name: period, jsonpath: '$.data[0].billMonth'}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - overview_scope: {vendor: ALIYUN, platform: 1}
+  - assert_jsonpath: {path: $.data.billMonth, expected: '${period}'}
+  - assert_jsonpath: {path: $.data.platform, expected: 1}
+  - extract: {name: diff, jsonpath: $.data.costDiff}
+  - assert_difference: {field: diff}
+contract:
+  编号: API-R-RV-ALI
+  模块: 回归场景
+  角色: [运营端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不触发同步、下载、结算或业务写入
+  对照: RV
+  前序: [API-RV-O-ALI-LOG, API-RV-O-ALI]
+  复用区间:
+  - {来源: API-RV-O-ALI-LOG, 起: 1, 止: 5}
+  - {来源: API-RV-O-ALI, 起: 6, 止: 12}
+  核对: 北京时间当月。请求平台与响应平台分别核验，缺失或伪整数失败。按元精确核厂商实付减平台统计。
+  不覆盖: 厂商原始账单、实际入账截止时点、同步任务和结算效果。仅公式成立不证明范围。
+  清理: 只在本轮内存核必要字段，关闭会话，不留金额或原报文。

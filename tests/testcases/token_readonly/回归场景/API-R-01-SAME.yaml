@@ -1,0 +1,27 @@
+case:
+  name: API-R-01-SAME｜已通过申请及同企业详情
+  description: 按申请页原序预定首个申请号及企业标识均唯一且可无损定位的对象，按企业标识核同一企业全名、归属及通过状态。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - select_application: {status: APPROVED}
+  - take_field: {name: cid, field: companyId}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - linked_company: {status: APPROVED}
+  - strict_links: {positive: true}
+contract:
+  编号: API-R-01-SAME
+  模块: 回归场景
+  角色: [运营端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费同轮只读元数据，禁止写入、模型调用、支付、通知、凭证或正文访问
+  对照: '01'
+  前序: [API-01-O, API-01-O-LINK]
+  复用区间:
+  - {来源: API-01-O, 起: 1, 止: 4}
+  - {来源: API-01-O-LINK, 起: 5, 止: 8}
+  核对: 功能与严格标识类型分别记录。固定对象后不以比对结果改选，不改写原始类型。
+  不覆盖: 只核页内唯一与同轮详情，不证明开户、审核动作或通知。
+  清理: 仅内存核对，关闭会话，清空变量与原始标识。

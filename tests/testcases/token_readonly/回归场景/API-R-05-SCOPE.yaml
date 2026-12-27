@@ -1,0 +1,59 @@
+case:
+  name: API-R-05-SCOPE｜本机关非空归属
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。合法非空样本。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: agency
+      jsonpath: $.data.governmentId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].governmentId
+      expected: ${agency}
+  - extract:
+      name: cid
+      jsonpath: $.data[0].companyId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.governmentId
+      expected: ${agency}
+  - assert_jsonpath:
+      path: $.data.id
+      expected: ${cid}
+contract:
+  编号: API-R-05-SCOPE
+  模块: 回归场景
+  角色:
+  - 政府端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: '05'
+  前序:
+  - API-A-G
+  - API-05-G-PAGE
+  - API-05-G-DETAIL
+  复用区间:
+  - 来源: API-A-G
+    起: 1
+    止: 3
+  - 来源: API-05-G-PAGE
+    起: 4
+    止: 7
+  - 来源: API-05-G-DETAIL
+    起: 8
+    止: 11
+  已见及来源: 用户观察当前机关为空，不能外推隔离或非零汇总。
+  核对: 主账号机关与名录和同一企业详情一致。
+  不覆盖: 禁止切权或构造外部 ID。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑

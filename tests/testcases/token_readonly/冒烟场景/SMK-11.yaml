@@ -1,0 +1,49 @@
+case:
+  name: SMK-11｜成员新增、初始密码与启停/重置
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。仅现有成员与组织信息。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: cid
+      jsonpath: $.data.companyId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].companyId
+      expected: ${cid}
+  - assert_jsonpath:
+      path: $.data[0].status
+      expected: NORMAL
+  - extract:
+      name: department
+      jsonpath: $.data[0].deptId
+contract:
+  编号: SMK-11
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: '06'
+  前序:
+  - API-A-E
+  - API-06-E
+  复用区间:
+  - 来源: API-A-E
+    起: 1
+    止: 3
+  - 来源: API-06-E
+    起: 4
+    止: 8
+  已见及来源: 用户未验证停用与恢复完整链路。
+  核对: 复用成员回查，按同企业 ID 核对当前部门及角色。
+  不覆盖: 不存在原轮员工样本，禁止新增、重置、通知、停用和恢复。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-11.md

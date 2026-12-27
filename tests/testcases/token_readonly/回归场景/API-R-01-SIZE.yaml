@@ -1,0 +1,37 @@
+case:
+  name: API-R-01-SIZE｜申请最小正分页
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。页号与页长均为 1，待审样本。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - assert_jsonpath:
+      path: $.data[0].auditStatus
+      expected: PENDING_REVIEW
+  - assert_jsonpath:
+      path: $.data.`len`
+      expected: 1
+contract:
+  编号: API-R-01-SIZE
+  模块: 回归场景
+  角色:
+  - 运营端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: '01'
+  前序:
+  - API-01-O-PENDING
+  复用区间:
+  - 来源: API-01-O-PENDING
+    起: 1
+    止: 5
+  已见及来源: 用户仅观察过局部表单。
+  核对: 首行状态待审且数组长度为 1。
+  不覆盖: 无样本转空态，不提交。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 未实跑，未保留原响应。仅参考同编号端内证据。

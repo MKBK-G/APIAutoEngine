@@ -1,0 +1,39 @@
+case:
+  name: API-03-E-DETAIL｜部门管理｜同部门详情与额度标志
+  description: 仅工作台当前测试环境。独占企业端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。deptId 仅从当前企业分页提取，核对同一部门、成员数与限额标志，不将当前读数当作历史刷新证据。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/enterprise/dept/detail/${dept}
+      headers:
+        Authorization: Bearer ${session_token}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.deptId
+      expected: ${dept}
+  - assert_jsonpath:
+      path: $.data.companyId
+      expected: ${company}
+  - assert_jsonpath:
+      path: $.data.assignedPointsQuotaUnlimited
+      expected: ${unlimited}
+  - assert_gt:
+      path: $.data.memberCount
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-03-E-DETAIL
+  模块: 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: object
+  必核字段: []
+  前序:
+  - API-03-E
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

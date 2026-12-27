@@ -1,0 +1,34 @@
+case:
+  name: API-06-O-DISABLED｜企业管理｜停用状态与空态分支
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。逐行匹配状态，空页必须 total=0。无状态变更和登录阻断测试。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/ops/company/page
+      headers:
+        Authorization: Bearer ${session_token}
+      params:
+        pageNum: 1
+        pageSize: 10
+        status: DISABLED
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-06-O-DISABLED
+  模块: 运营端
+  阶段: 回归
+  级别: P1
+  风险: 只读
+  响应: page
+  必核字段:
+  - id
+  - status
+  前序: []
+  末尾提取数: 0

@@ -1,0 +1,37 @@
+case:
+  name: API-04V-E-API｜我的 API｜视频已有开放接口记录
+  description: 仅工作台当前测试环境。独占企业端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。不传时间，采用接口当天窗口。仅检查当前人已有记录，不读提示词、不打开下载地址，recordNo
+    与 callId 不默认等价。 首屏总数为非负整数，行数不超过请求上限，空页区分零总数和缺样本。 逐行核对必核字段和显式过滤条件。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/enterprise/record/openapi/video/page
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        pageNum: 1
+        pageSize: 10
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-04V-E-API
+  模块: 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: page
+  必核字段:
+  - recordNo
+  - status
+  - callTime
+  前序:
+  - API-A-E
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

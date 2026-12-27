@@ -81,7 +81,7 @@ case:
     - assert_status: 200
     - assert_jsonpath: { path: "$.code", expected: 200 }
 
-    # ========== 阶段四：企业端查询申请进度（步骤5-7） ==========
+    # ========== 阶段四：企业端查询申请进度 ==========
     - log: "===== 阶段四：企业端查询申请进度 ====="
     - send_get:
         url: "${base_url}/admin-api/portal/home/company/progress"
@@ -94,7 +94,7 @@ case:
     - log: "===== 步骤7：校验申请已通过 ====="
     - assert_jsonpath: { path: "$.data.auditStatus", expected: "APPROVED" }
 
-    # ========== 阶段五：企业端登录（步骤9-11） ==========
+    # ========== 阶段五：企业端登录 ==========
     # 步骤8「从邮箱获取初始密码」需人工填入 config.yaml 的 initial_password
     - log: "===== 阶段五：企业端登录（手机号+初始密码） ====="
     - send_post:

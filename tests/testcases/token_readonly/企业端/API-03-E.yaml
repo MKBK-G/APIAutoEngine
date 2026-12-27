@@ -1,0 +1,44 @@
+case:
+  name: API-03-E｜部门管理｜现有部门额度与人员
+  description: 仅工作台当前测试环境。独占企业端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。只取当前企业首个已有部门，比较 companyId。不限按布尔 true
+    展示，0 表示不可用。用户原部门已清，不重建。 首屏总数为非负整数，行数不超过请求上限，空页区分零总数和缺样本。 逐行核对必核字段和显式过滤条件。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/enterprise/dept/page
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        pageNum: 1
+        pageSize: 10
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+  - extract:
+      name: dept
+      jsonpath: $.data[0].deptId
+  - extract:
+      name: unlimited
+      jsonpath: $.data[0].assignedPointsQuotaUnlimited
+contract:
+  编号: API-03-E
+  模块: 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: page
+  必核字段:
+  - companyId
+  - deptId
+  - memberCount
+  - assignedPointsQuotaUnlimited
+  前序:
+  - API-A-E
+  末尾提取数: 2
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

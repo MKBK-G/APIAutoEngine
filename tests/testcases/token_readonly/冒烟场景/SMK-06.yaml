@@ -1,0 +1,43 @@
+case:
+  name: SMK-06｜企业工作台加载与能力入口核对
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。原第 1、2 步企业工作台与能力目录。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.monthlyTokenUsage
+      value: -1
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data[0].modelCount
+      value: -1
+contract:
+  编号: SMK-06
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: A
+  前序:
+  - API-A-E-HOME
+  - API-00-E
+  复用区间:
+  - 来源: API-A-E-HOME
+    起: 1
+    止: 3
+  - 来源: API-00-E
+    起: 4
+    止: 6
+  已见及来源: 用户看过三端入口和部分菜单，历史企业 UI 和运营 API 登录不能代替本轮。
+  核对: 核月用量非负及当前模型目录首组能力数量，零能力单列。
+  不覆盖: 不跳转生成，不证明卡片和可点击性。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-06.md

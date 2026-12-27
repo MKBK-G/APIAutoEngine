@@ -1,0 +1,32 @@
+case:
+  name: API-02-O-DETAIL｜资金运营｜同一充值单及提交序号
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。按订单和提交序号定位唯一一行，关联企业、状态、金额和积分。凭证不读取，不确认充值。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/ops/rechargeRecord/detail
+      headers:
+        Authorization: Bearer ${session_token}
+      params:
+        rechargeRecordId: ${order}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-02-O-DETAIL
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: history
+  必核字段:
+  - rechargeRecordId
+  - status
+  - companyId
+  - submissionSequence
+  前序:
+  - API-02-O
+  末尾提取数: 0

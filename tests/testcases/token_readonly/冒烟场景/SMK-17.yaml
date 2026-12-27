@@ -1,0 +1,62 @@
+case:
+  name: SMK-17｜运营确认充值到账与防重复入账
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。原第 4 步，首行需同单同轮。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].status
+      expected: CONFIRMED
+  - extract:
+      name: order
+      jsonpath: $.data[0].rechargeRecordId
+  - extract:
+      name: amt
+      jsonpath: $.data[0].rechargeAmount
+  - extract:
+      name: order_company
+      jsonpath: $.data[0].companyId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].rechargeRecordId
+      expected: ${order}
+  - assert_jsonpath:
+      path: $.data[0].rechargeAmount
+      expected: ${amt}
+  - assert_jsonpath:
+      path: $.data[0].status
+      expected: CONFIRMED
+  - assert_jsonpath:
+      path: $.data[0].companyId
+      expected: ${order_company}
+contract:
+  编号: SMK-17
+  模块: 冒烟场景
+  角色:
+  - 运营端
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: '02'
+  前序:
+  - API-02-O
+  - API-02-E-CONFIRM
+  复用区间:
+  - 来源: API-02-O
+    起: 1
+    止: 6
+  - 来源: API-02-E-CONFIRM
+    起: 7
+    止: 12
+  已见及来源: 用户尚无完整充值入账闭环证据。
+  核对: 由运营单号和金额匹配企业已确认订单。不得通过重复确认验证幂等。
+  不覆盖: 缺原单及单笔入账和独立前后快照，不做充值。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-17.md

@@ -1,0 +1,2 @@
+# Signed read-only cases must keep their reviewed bytes across platforms.
+tests/testcases/token_readonly/**/*.yaml -text diff whitespace=cr-at-eol

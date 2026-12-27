@@ -1,0 +1,46 @@
+case:
+  name: SMK-19｜运营积分调整与资金页面巡检
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。仅原资金页面巡检的历史基线。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: balance
+      jsonpath: $.data.pointsBalance
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: month
+      jsonpath: $.data[0].billMonth
+  - extract:
+      name: spent
+      jsonpath: $.data[0].totalConsumption
+contract:
+  编号: SMK-19
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: RE
+  前序:
+  - API-04S-E
+  - API-RE-E
+  复用区间:
+  - 来源: API-04S-E
+    起: 1
+    止: 3
+  - 来源: API-RE-E
+    起: 4
+    止: 7
+  已见及来源: 用户观察到文本和视频记录，尚缺同账期全量账源。
+  核对: 核对费用中心当前积分余额和账单账期，区分余额与月消耗。
+  不覆盖: 不调整或冲正，不做赠送积分；无法判定调整回滚。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-19.md

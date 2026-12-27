@@ -1,0 +1,37 @@
+case:
+  name: API-R-04T-BILL｜文本同笔调用、消耗及运营核验
+  description: 本企业 NORMAL TEXT 同轮两首屏按原值原类型唯一调用号关联。固定首个共同号后核同业务日与结算积分，运营仅按企业和调用号定向查一条。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - verify_tenant: {role: ENTERPRISE_ADMIN}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - call_page: {channel: NORMAL, capability: TEXT, status: SUCCESS}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - match_cost: {channel: NORMAL, capability: TEXT}
+  - take_field: {name: cid, field: callId}
+  - take_field: {name: pts, field: pointsConsumption}
+  - take_field: {name: method, field: settlementMethod}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - linked_bill: {vendor: TENCENT_CLOUD, status: SUCCESS, channel: NORMAL}
+  - strict_links: {positive: true}
+contract:
+  编号: API-R-04T-BILL
+  模块: 回归场景
+  角色: [企业端, 运营端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费同轮只读元数据，禁止写入、模型调用、支付、通知、凭证或正文访问
+  对照: '04T'
+  前序: [API-A-E, API-04T-E, API-04T-E-COST, API-04-O-TX]
+  复用区间:
+  - {来源: API-A-E, 起: 1, 止: 3}
+  - {来源: API-04T-E, 起: 4, 止: 6}
+  - {来源: API-04T-E-COST, 起: 7, 止: 12}
+  - {来源: API-04-O-TX, 起: 13, 止: 16}
+  核对: 功能与严格标识类型分别记录。固定对象后不以比对结果改选，不改写原始类型。
+  不覆盖: 不使用 API 样本，不证明历史任务归属、净扣、退款、计费版本或舍入。
+  清理: 仅内存核对，关闭会话，清空变量与原始标识。

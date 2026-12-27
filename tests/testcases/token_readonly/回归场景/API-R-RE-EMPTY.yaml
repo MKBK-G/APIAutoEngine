@@ -1,0 +1,34 @@
+case:
+  name: API-R-RE-EMPTY｜昨日毛利明细空态
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。东八区前一个自然日且明细为空。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.total
+      expected: 0
+  - assert_jsonpath:
+      path: $.data
+      expected: []
+contract:
+  编号: API-R-RE-EMPTY
+  模块: 回归场景
+  角色:
+  - 运营端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: RE
+  前序:
+  - API-RE-O
+  复用区间:
+  - 来源: API-RE-O
+    起: 1
+    止: 4
+  已见及来源: 用户观察到文本和视频记录，尚缺同账期全量账源。
+  核对: 0 条与空数组一致。
+  不覆盖: 缺同笔企业明细，不代表零收入或零成本。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 未实跑，未保留原响应。仅参考同编号端内证据。

@@ -1,0 +1,67 @@
+case:
+  name: SMK-01｜门户打开与三端统一登录分流
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。三种独立身份都已绑定。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.canLogin
+      expected: true
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.monthlyNewEntryCount
+      value: -1
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.status
+      expected: NORMAL
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.totalCompanyCount
+      value: -1
+contract:
+  编号: SMK-01
+  模块: 冒烟场景
+  角色:
+  - 运营端
+  - 企业端
+  - 政府端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: A
+  前序:
+  - API-A-O-STATUS
+  - API-A-O-SCOPE
+  - API-A-E
+  - API-05-G
+  复用区间:
+  - 来源: API-A-O-STATUS
+    起: 1
+    止: 3
+  - 来源: API-A-O-SCOPE
+    起: 4
+    止: 6
+  - 来源: API-A-E
+    起: 7
+    止: 9
+  - 来源: API-05-G
+    起: 10
+    止: 12
+  已见及来源: 用户看过三端入口和部分菜单，历史企业 UI 和运营 API 登录不能代替本轮。
+  核对: 原第 2 步取运营状态、企业成员状态和政府核心指标，逐端判定。
+  不覆盖: 企业和政府缺配置；接口无法替代入口、刷新与菜单检查。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-01.md

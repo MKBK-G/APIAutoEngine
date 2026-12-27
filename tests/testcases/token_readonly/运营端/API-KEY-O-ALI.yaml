@@ -1,0 +1,47 @@
+case:
+  name: API-KEY-O-ALI｜企业 Key｜阿里云区平台状态计数
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。只读统计接口，明确区平台 1。无企业标识和密钥字段。不能据汇总判断某企业
+    Key 已停用。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/ops/vendor-key/company/statistics
+      headers:
+        Authorization: Bearer ${session_token}
+      params:
+        cloudVendor: ALIYUN
+        platform: 1
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.total
+      value: -1
+  - assert_gt:
+      path: $.data.normal
+      value: -1
+  - assert_gt:
+      path: $.data.invalid
+      value: -1
+  - assert_gt:
+      path: $.data.disabled
+      value: -1
+  - assert_gt:
+      path: $.data.companyKey
+      value: -1
+  - assert_gt:
+      path: $.data.publicKey
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-KEY-O-ALI
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: object
+  必核字段: []
+  前序: []
+  末尾提取数: 0

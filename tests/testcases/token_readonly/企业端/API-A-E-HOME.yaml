@@ -1,0 +1,32 @@
+case:
+  name: API-A-E-HOME｜工作台｜个人额度及可用量
+  description: 仅工作台当前测试环境。独占企业端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。余额、积分和月用量分别核对。无限标志不得按额度数字推断。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/enterprise/workbench/statistics
+      headers:
+        Authorization: Bearer ${session_token}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.monthlyTokenUsage
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-A-E-HOME
+  模块: 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: object
+  必核字段:
+  - assignedPointsQuotaUnlimited
+  - availablePoints
+  - consumedPoints
+  前序: []
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

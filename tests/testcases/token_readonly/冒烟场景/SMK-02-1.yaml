@@ -1,0 +1,46 @@
+case:
+  name: SMK-02-1｜错误密码登录被拒绝
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。仅原第 2 步的已授权既有员工样本。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: cid
+      jsonpath: $.data.companyId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].companyId
+      expected: ${cid}
+  - assert_jsonpath:
+      path: $.data[0].status
+      expected: NORMAL
+contract:
+  编号: SMK-02-1
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: '06'
+  前序:
+  - API-A-E
+  - API-06-E
+  复用区间:
+  - 来源: API-A-E
+    起: 1
+    止: 3
+  - 来源: API-06-E
+    起: 4
+    止: 7
+  已见及来源: 用户未验证停用与恢复完整链路。
+  核对: 验同企业同员工及 NORMAL 基线，样本不存在即停止。
+  不覆盖: 不建部门、不开户、不获取邮件、不尝试错误密码。正常状态不代表错误密码拒绝。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-02-1.md

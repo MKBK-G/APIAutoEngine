@@ -1,0 +1,30 @@
+case:
+  name: API-R-00-CROSS｜腾讯云上架应用模型与本企业及广场全量关联
+  description: 同一轮按原类型唯一标识核对全部腾讯云 NORMAL 上架模型。API 渠道和广场归属不明项单列。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - listed_inventory: {vendor: TENCENT_CLOUD, channel: NORMAL, page_size: 10}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - company_models: {vendor: TENCENT_CLOUD}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - normal_catalog: {channel: NORMAL}
+  - assert_cross: {enterprise_enabled: true, authorized: true}
+contract:
+  编号: API-R-00-CROSS
+  模块: 回归场景
+  角色: [运营端, 企业端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: '00'
+  前序: [API-00-O-TX, API-03M-E-TX, API-00-E]
+  复用区间:
+  - {来源: API-00-O-TX, 起: 1, 止: 3}
+  - {来源: API-03M-E-TX, 起: 4, 止: 6}
+  - {来源: API-00-E, 起: 7, 止: 10}
+  核对: 全页总数稳定、页内及跨页唯一，三侧双向集合、编码、能力、启用和部门授权。不得选行或补查。
+  不覆盖: 版本与精确生效时刻另记证据缺口，不证明调用权限。严格 int64 独立判定。
+  清理: 仅本轮内存，结束释放会话与变量。

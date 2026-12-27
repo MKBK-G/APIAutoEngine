@@ -1,0 +1,34 @@
+case:
+  name: API-R-06-EMPTY｜企业冻结筛选空页
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。首屏冻结筛选已知为空。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.total
+      expected: 0
+  - assert_jsonpath:
+      path: $.data
+      expected: []
+contract:
+  编号: API-R-06-EMPTY
+  模块: 回归场景
+  角色:
+  - 运营端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: '06'
+  前序:
+  - API-06-O-FROZEN
+  复用区间:
+  - 来源: API-06-O-FROZEN
+    起: 1
+    止: 4
+  已见及来源: 用户未验证停用与恢复完整链路。
+  核对: 严格判 0 条及空数组。
+  不覆盖: 不能证明冻结后无法登录。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 未实跑，未保留原响应。仅参考同编号端内证据。

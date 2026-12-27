@@ -1,0 +1,33 @@
+case:
+  name: API-05-G-DETAIL｜企业信息查看｜同一机关企业详情
+  description: 仅工作台当前测试环境。独占政府端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。只使用本机关非空列表首行。未确认可安全投影前不得读取联系方式、证照和敏感正文。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/government/company/detail/${visible_company}
+      headers:
+        Authorization: Bearer ${session_token}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.id
+      expected: ${visible_company}
+  - assert_jsonpath:
+      path: $.data.governmentId
+      expected: ${agency}
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-05-G-DETAIL
+  模块: 政府端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: object
+  必核字段: []
+  前序:
+  - API-05-G-PAGE
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

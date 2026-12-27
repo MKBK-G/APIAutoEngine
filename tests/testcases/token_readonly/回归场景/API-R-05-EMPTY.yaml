@@ -1,0 +1,56 @@
+case:
+  name: API-R-05-EMPTY｜本机关空态
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。绑定机关本月无企业。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.totalCompanyCount
+      expected: 0
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.totalCompanyCount
+      expected: 0
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.total
+      expected: 0
+  - assert_jsonpath:
+      path: $.data
+      expected: []
+contract:
+  编号: API-R-05-EMPTY
+  模块: 回归场景
+  角色:
+  - 政府端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: '05'
+  前序:
+  - API-05-G
+  - API-05-G-STATS
+  - API-05-G-PAGE
+  复用区间:
+  - 来源: API-05-G
+    起: 1
+    止: 3
+  - 来源: API-05-G-STATS
+    起: 4
+    止: 6
+  - 来源: API-05-G-PAGE
+    起: 7
+    止: 10
+  已见及来源: 用户观察当前机关为空，不能外推隔离或非零汇总。
+  核对: 总览、名录统计为零且空页总数为零。
+  不覆盖: 无非零或隔离结论。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑

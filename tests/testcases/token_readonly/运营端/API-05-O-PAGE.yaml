@@ -1,0 +1,35 @@
+case:
+  name: API-05-O-PAGE｜机关管理｜正常机关分页
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。当前授权列表，不取其他机关身份。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/ops/government/page
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        pageNum: 1
+        pageSize: 10
+        status: NORMAL
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-05-O-PAGE
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: page
+  必核字段:
+  - id
+  - status
+  - companyCount
+  前序: []
+  末尾提取数: 0

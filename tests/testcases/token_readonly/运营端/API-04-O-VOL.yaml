@@ -1,0 +1,38 @@
+case:
+  name: API-04-O-VOL｜调用流水｜火山已有七日内记录
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。仅检查返回状态与首屏调用标识唯一性，金额字段另作存在性观察，不生成，不将样本认定为用户任务。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/ops/model-call-record/page
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        pageNum: 1
+        pageSize: 10
+        cloudVendor: VOLCENGINE
+        timeRange: LAST_7_DAYS
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-04-O-VOL
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: page
+  必核字段:
+  - id
+  - callId
+  - callStatus
+  - cloudVendor
+  - callTime
+  前序: []
+  末尾提取数: 0

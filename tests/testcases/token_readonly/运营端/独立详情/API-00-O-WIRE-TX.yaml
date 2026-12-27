@@ -1,0 +1,21 @@
+case:
+  name: API-00-O-WIRE-TX｜腾讯云上架列表首行与同模型详情
+  description: 测试环境运营端独占新会话，先验证登录、账号状态和运营统计权限。仅查模型元数据，不调用模型，不访问密钥，不变更数据。
+  steps:
+  - listed_model_sample:
+      pageNum: 1
+      pageSize: 10
+      cloudVendor: TENCENT_CLOUD
+      status: LISTED
+  - same_model_detail
+contract:
+  编号: API-00-O-WIRE-TX
+  级别: P1
+  角色: 运营端
+  历史参照: [API-00-O-TX, API-00-O-TX-DETAIL]
+  列表: POST /ops/model/page，HTTP 200、整数业务码 200、分页和全页筛选匹配。仅取本次首行，规范正 int64 十进制路径在页内及本次会话唯一。
+  详情: GET /ops/model/{id}，只传原始数字串。HTTP 200、整数业务码 200，核对 ID、厂商、名称、模型编码、能力、上架状态和计费模式存在性。
+  类型: 列表与详情 id 分别按 Swagger integer/int64 检查。文本不通过类型断言，独立判定同对象功能。
+  停止: 空页、首行字段残缺、筛选异常、非规范路径或重复标识均不得查详情，无备选、不重试。鉴权异常终止会话。
+  清理: 释放内存样本，批次结束关闭独立连接，无业务清理或全局登出。
+  证据: tests/token_readonly/evidence/model-wire-20261227.md

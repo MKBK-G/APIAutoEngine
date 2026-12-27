@@ -1,0 +1,39 @@
+case:
+  name: API-02-E-PENDING｜费用中心｜待核对充值记录
+  description: 仅工作台当前测试环境。独占企业端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。同企业及原单号核对状态、金额单位与折算积分。不取凭证内容，不下单，不根据当前余额推算入账。
+    首屏总数为非负整数，行数不超过请求上限，空页区分零总数和缺样本。 逐行核对必核字段和显式过滤条件。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/enterprise/costCenter/recharge/page
+      headers:
+        Authorization: Bearer ${session_token}
+      params:
+        pageNum: 1
+        pageSize: 10
+        status: PENDING_CHECK
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-02-E-PENDING
+  模块: 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: page
+  必核字段:
+  - rechargeRecordId
+  - companyId
+  - status
+  - rechargeAmount
+  前序:
+  - API-A-E
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

@@ -1,0 +1,30 @@
+case:
+  name: API-03-E-STATS｜额度管理｜企业额度统计
+  description: 仅工作台当前测试环境。独占企业端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。月度预算、分配额度和实际消耗分开；无口径说明不自行做跨字段加减。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/enterprise/quota/statistics
+      headers:
+        Authorization: Bearer ${session_token}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-03-E-STATS
+  模块: 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: object
+  必核字段:
+  - pointsBalance
+  - assignedQuota
+  - monthlyConsumedPoints
+  前序:
+  - API-A-E
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

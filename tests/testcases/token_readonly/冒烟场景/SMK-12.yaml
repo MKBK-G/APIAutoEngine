@@ -1,0 +1,52 @@
+case:
+  name: SMK-12｜部门管理与模型范围控制
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。原分阶段第 3 至 6 步的当前读回，选择腾讯云已存同一模型。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: model
+      jsonpath: $.data[0].modelId
+  - extract:
+      name: enabled
+      jsonpath: $.data[0].enterpriseEnabled
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].children[0].modelId
+      expected: ${model}
+  - assert_jsonpath:
+      path: $.data[0].children[0].enterpriseEnabled
+      expected: ${enabled}
+  - extract:
+      name: choice
+      jsonpath: $.data[0].children[0].deptEnabled
+contract:
+  编号: SMK-12
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: 03M
+  前序:
+  - API-03M-E-TX
+  - API-03M-E-TX-DEPT
+  复用区间:
+  - 来源: API-03M-E-TX
+    起: 1
+    止: 4
+  - 来源: API-03M-E-TX-DEPT
+    起: 5
+    止: 9
+  已见及来源: 用户实见勾选和还原后刷新核对，未验证成员调用权限。
+  核对: 关联企业与部门集合中的同一模型和授权标志，记录部门已勾选状态。
+  不覆盖: 不撤销、恢复或切换身份，不证明成员鉴权。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-12.md

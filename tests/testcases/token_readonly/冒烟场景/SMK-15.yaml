@@ -1,0 +1,46 @@
+case:
+  name: SMK-15｜API 网关调用与共用积分池扣费
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。复用原第 3 步仅现有调用记录。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].callStatus
+      expected: FAILED
+  - extract:
+      name: call
+      jsonpath: $.data[0].callId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.monthApiCallCount
+      value: -1
+contract:
+  编号: SMK-15
+  模块: 冒烟场景
+  角色:
+  - 企业端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: KEY
+  前序:
+  - API-KEY-E-LOG
+  - API-KEY-E-QUOTA
+  复用区间:
+  - 来源: API-KEY-E-LOG
+    起: 1
+    止: 4
+  - 来源: API-KEY-E-QUOTA
+    起: 5
+    止: 7
+  已见及来源: 用户历史看到企业 Key 停用，身份与厂商归属待核。腾讯云供给 Key 与员工平台 API Key 不能混同。
+  核对: 核对本人失败流水与月 API 调用汇总，不由失败反推越权或扣费。
+  不覆盖: 不测试网关、未授权模型、任何 Key 连通性或自动回退。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-15.md

@@ -1,0 +1,30 @@
+case:
+  name: API-A-O｜统一登录｜运营端一次正常认证
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。沿用 login.yaml 空验证码契约。取 vland 预设变量，必须与原例匹配。附加非空检查，不打印变量。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/login
+      json:
+        username: ${admin_username}
+        password: ${admin_password}
+        code: ''
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.msg
+      expected: 操作成功
+  - extract:
+      name: session_token
+      jsonpath: $.token
+contract:
+  编号: API-A-O
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 正常认证
+  响应: login
+  必核字段: []
+  前序: []
+  末尾提取数: 1

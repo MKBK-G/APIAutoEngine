@@ -1,0 +1,47 @@
+case:
+  name: API-00-O-TX｜模型管理｜腾讯云上架列表
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。厂商显式指定，首行模型编号与能力只在内存使用。禁止试用、推理和改价。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/ops/model/page
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        pageNum: 1
+        pageSize: 10
+        cloudVendor: TENCENT_CLOUD
+        status: LISTED
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+  - extract:
+      name: model_TX
+      jsonpath: $.data[0].id
+  - extract:
+      name: cap_TX
+      jsonpath: $.data[0].capability
+  - extract:
+      name: model_code_TX
+      jsonpath: $.data[0].modelCode
+contract:
+  编号: API-00-O-TX
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: page
+  必核字段:
+  - id
+  - cloudVendor
+  - status
+  - capability
+  - modelCode
+  前序: []
+  末尾提取数: 3

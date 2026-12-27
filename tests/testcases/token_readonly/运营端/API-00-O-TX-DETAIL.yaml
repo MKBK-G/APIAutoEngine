@@ -1,0 +1,42 @@
+case:
+  name: API-00-O-TX-DETAIL｜模型管理｜腾讯云同模型状态与价格元数据
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。核对同一厂商、模型、能力和上架态。现价不能替代历史成交版本。
+  steps:
+  - send_get:
+      url: ${base_url}/admin-api/ops/model/${model_TX}
+      headers:
+        Authorization: Bearer ${session_token}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.id
+      expected: ${model_TX}
+  - assert_jsonpath:
+      path: $.data.cloudVendor
+      expected: TENCENT_CLOUD
+  - assert_jsonpath:
+      path: $.data.status
+      expected: LISTED
+  - assert_jsonpath:
+      path: $.data.capability
+      expected: ${cap_TX}
+  - assert_jsonpath:
+      path: $.data.modelCode
+      expected: ${model_code_TX}
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-00-O-TX-DETAIL
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: object
+  必核字段:
+  - billingMode
+  前序:
+  - API-00-O-TX
+  末尾提取数: 0

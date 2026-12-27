@@ -1,0 +1,46 @@
+case:
+  name: API-R-04S-TIME｜统计标注与闭合账期
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。东八区同一业务日，两个独立快照跨过刷新窗口。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.billCostAvailable
+      expected: true
+  - extract:
+      name: income
+      jsonpath: $.data.pointsConvertedIncome
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: spend
+      jsonpath: $.data.cumulativeConsumptionPoints
+contract:
+  编号: API-R-04S-TIME
+  模块: 回归场景
+  角色:
+  - 运营端
+  - 企业端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: 04S
+  前序:
+  - API-04S-O
+  - API-04S-E
+  复用区间:
+  - 来源: API-04S-O
+    起: 1
+    止: 4
+  - 来源: API-04S-E
+    起: 5
+    止: 7
+  已见及来源: 用户看到费用中心 15 分钟刷新及运营收入成本 T-1 标注，时效未实证。
+  核对: 核昨日成本可用标志，提取消耗与收入。
+  不覆盖: 未跨刷新周期，窗口不同不可直接相减。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑

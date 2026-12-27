@@ -1,0 +1,75 @@
+case:
+  name: SMK-05｜企业入驻审核、绑定机关与政府端企业可见性
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。原第 2 至 4 步，已审核并绑定的同一企业、同一机关。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].auditStatus
+      expected: APPROVED
+  - extract:
+      name: cid
+      jsonpath: $.data[0].companyId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.id
+      expected: ${cid}
+  - extract:
+      name: agency
+      jsonpath: $.data.governmentId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.governmentId
+      expected: ${agency}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].companyId
+      expected: ${cid}
+  - assert_jsonpath:
+      path: $.data[0].governmentId
+      expected: ${agency}
+contract:
+  编号: SMK-05
+  模块: 冒烟场景
+  角色:
+  - 运营端
+  - 政府端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅消费响应，不含原链写入
+  对照: '01'
+  前序:
+  - API-01-O
+  - API-01-O-LINK
+  - API-A-G
+  - API-05-G-PAGE
+  复用区间:
+  - 来源: API-01-O
+    起: 1
+    止: 4
+  - 来源: API-01-O-LINK
+    起: 5
+    止: 8
+  - 来源: API-A-G
+    起: 9
+    止: 11
+  - 来源: API-05-G-PAGE
+    起: 12
+    止: 15
+  已见及来源: 用户仅观察过局部表单。
+  核对: 从审批列表取企业、运营详情取机关，比对政府当前机关和名录企业。
+  不覆盖: 仅当同一对象定位充分才可断言；不审批、绑定或创建，政府端未放行实测。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑
+  原步骤: tests/token_readonly/source/SMK-05.md

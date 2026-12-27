@@ -13,6 +13,8 @@ CONFIG_PATH = os.path.join(os.path.dirname(__file__), "..", "config", "config.ya
 def pytest_addoption(parser):
     # 注册 --env 命令行参数，用于切换运行环境，默认 vland
     parser.addoption("--env", action="store", default="vland", help="运行环境: vland")
+    parser.addoption("--token-readonly", action="append", metavar="all|ID", default=None,
+                     help="仅配合 --collect-only 收集受控项目，指定 all 或一个精确编号")
 
 
 @pytest.fixture(scope="session")

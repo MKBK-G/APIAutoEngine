@@ -1,0 +1,28 @@
+case:
+  name: API-R-03-ZERO｜本企业明确零额度部门
+  description: 仅按当前企业同轮部门列表，预定首个不限标志严格为布尔假且月上限数值为零的部门，随后提取已用和剩余。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - verify_tenant: {role: ENTERPRISE_ADMIN}
+  - assert_status: 200
+  - assert_jsonpath: {path: $.code, expected: 200}
+  - select_zero: {unlimited: false, limit: 0}
+  - take_field: {name: spent, field: consumedPoints}
+  - take_field: {name: remaining, field: remainingPointsQuota}
+  - strict_links: {positive: true}
+contract:
+  编号: API-R-03-ZERO
+  模块: 回归场景
+  角色: [企业端]
+  阶段: 回归
+  级别: P1
+  风险: 仅消费同轮只读元数据，禁止写入、模型调用、支付、通知、凭证或正文访问
+  对照: '03'
+  前序: [API-A-E, API-03-E-LIST]
+  复用区间:
+  - {来源: API-A-E, 起: 1, 止: 3}
+  - {来源: API-03-E-LIST, 起: 4, 止: 9}
+  核对: 功能与严格标识类型分别记录。固定对象后不以比对结果改选，不改写原始类型。
+  不覆盖: 无样本阻塞。不以零消费、空额度或未声明的标志代证，不改额度。
+  清理: 仅内存核对，关闭会话，清空变量与原始标识。

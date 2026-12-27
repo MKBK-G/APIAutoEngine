@@ -1,0 +1,40 @@
+case:
+  name: API-R-KEY-TX｜腾讯云企业 Key 停用统计
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。显式腾讯云、区平台，已知停用样本。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.data.total
+      value: -1
+  - assert_gt:
+      path: $.data.normal
+      value: -1
+  - assert_gt:
+      path: $.data.invalid
+      value: -1
+  - assert_gt:
+      path: $.data.disabled
+      value: 0
+contract:
+  编号: API-R-KEY-TX
+  模块: 回归场景
+  角色:
+  - 运营端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: KEY
+  前序:
+  - API-KEY-O-TX
+  复用区间:
+  - 来源: API-KEY-O-TX
+    起: 1
+    止: 6
+  已见及来源: 用户历史看到企业 Key 停用，身份与厂商归属待核。腾讯云供给 Key 与员工平台 API Key 不能混同。
+  核对: 各计数非负，停用数量大于零。
+  不覆盖: 不能指认企业、密钥或连通性。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 未实跑，未保留原响应。仅参考同编号端内证据。

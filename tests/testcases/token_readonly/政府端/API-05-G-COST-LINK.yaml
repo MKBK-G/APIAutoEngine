@@ -1,0 +1,37 @@
+case:
+  name: API-05-G-COST-LINK｜费用总览｜同月企业明细
+  description: 仅工作台当前测试环境。独占政府端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。从同月汇总首行传递正整数，不传猜测值。核对逐月明细与汇总窗口。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/government/cost-overview/company-recharge-consumption-detail
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        startMonth: ${month}
+        endMonth: ${month}
+        companyId: ${cost_company}
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.companyId
+      expected: ${cost_company}
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-05-G-COST-LINK
+  模块: 政府端
+  阶段: 冒烟
+  级别: P0
+  风险: 仅离线校验
+  响应: object
+  必核字段:
+  - totalRechargeAmount
+  - totalConsumptionAmount
+  - items
+  前序:
+  - API-05-G-COST-PAGE
+  末尾提取数: 0
+  执行门槛: 配置阻塞，未实跑，0 请求。仅限已授权、独占本角色的新会话，禁止取用入驻联系人、初始密码或工作台会话。

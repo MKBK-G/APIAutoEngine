@@ -1,0 +1,48 @@
+case:
+  name: API-R-03-UNLIMITED｜不限标志与同部门读回
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。已有不同于原部门的不限样本。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data[0].assignedPointsQuotaUnlimited
+      expected: true
+  - extract:
+      name: dept
+      jsonpath: $.data[0].deptId
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_jsonpath:
+      path: $.data.deptId
+      expected: ${dept}
+  - assert_jsonpath:
+      path: $.data.assignedPointsQuotaUnlimited
+      expected: true
+contract:
+  编号: API-R-03-UNLIMITED
+  模块: 回归场景
+  角色:
+  - 企业端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: '03'
+  前序:
+  - API-03-E
+  - API-03-E-DETAIL
+  复用区间:
+  - 来源: API-03-E
+    起: 1
+    止: 4
+  - 来源: API-03-E-DETAIL
+    起: 5
+    止: 8
+  已见及来源: 用户将空部门从 100 恢复不限，只有成功提示和卡片；恢复后刷新未证，原部门已清，禁止重建重改。
+  核对: 比对同部门布尔不限标志，忽略额度数值。
+  不覆盖: 当前读数不证明原部门恢复后刷新，不重建。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑

@@ -1,0 +1,38 @@
+case:
+  name: API-RE-O｜毛利分析｜昨日分模型毛利明细
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。同统计范围、日粒度，不计入完整企业对账。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/ops/cost-reconciliation/model-gross-profit-details
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        pageNum: 1
+        pageSize: 10
+        granularity: DAY
+        rangeStart: ${yesterday}
+        rangeEnd: ${yesterday}
+        platform: 1
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-RE-O
+  模块: 运营端
+  阶段: 冒烟
+  级别: P0
+  风险: 只读
+  响应: page
+  必核字段:
+  - modelId
+  - cloudVendor
+  - callCount
+  前序: []
+  末尾提取数: 0

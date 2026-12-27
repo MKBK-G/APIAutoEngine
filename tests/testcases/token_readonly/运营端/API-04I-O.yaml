@@ -1,0 +1,37 @@
+case:
+  name: API-04I-O｜调用流水｜腾讯云失败筛选与空态
+  description: 仅工作台当前测试环境。独占运营端正常授权会话。腾讯云及其他厂商仅可读元数据，禁止查看密钥、调用模型、回退、收费与业务写入。只核对失败筛选，不把未定位的两次图片错误自动关联到此厂商。
+  steps:
+  - send_post:
+      url: ${base_url}/admin-api/ops/model-call-record/page
+      headers:
+        Authorization: Bearer ${session_token}
+      json:
+        pageNum: 1
+        pageSize: 10
+        cloudVendor: TENCENT_CLOUD
+        callStatus: FAILED
+        timeRange: LAST_7_DAYS
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - assert_gt:
+      path: $.total
+      value: -1
+  - extract:
+      name: observed
+      jsonpath: $.data
+contract:
+  编号: API-04I-O
+  模块: 运营端
+  阶段: 回归
+  级别: P1
+  风险: 只读
+  响应: page
+  必核字段:
+  - cloudVendor
+  - callId
+  - callStatus
+  前序: []
+  末尾提取数: 0

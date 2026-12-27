@@ -1,8 +1,6 @@
 import time
 from datetime import datetime
 
-import pytest
-
 
 class UtilKeywords:
     """工具类关键字：日志、等待、生成时间戳、按环境跳过。"""
@@ -28,4 +26,6 @@ class UtilKeywords:
         """
         base_url = str(self.ctx.get_var("base_url", ""))
         if contains not in base_url:
+            import pytest
+
             pytest.skip(f"该用例仅在 base_url 含 '{contains}' 的环境执行，当前: {base_url}")

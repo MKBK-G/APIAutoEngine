@@ -1,0 +1,40 @@
+case:
+  name: API-R-RE-MONTH｜企业月账单口径
+  description: 只使用已授权的同一轮内存响应，缺项阻塞，不补发请求。腾讯云及其他厂商均只查元数据，禁读密钥、模型调用、回退及业务写入。同企业同月同账单类型。
+  steps:
+  - assert_status: 200
+  - assert_jsonpath:
+      path: $.code
+      expected: 200
+  - extract:
+      name: period
+      jsonpath: $.data[0].billMonth
+  - extract:
+      name: app
+      jsonpath: $.data[0].normalConsumption
+  - extract:
+      name: api
+      jsonpath: $.data[0].apiConsumption
+  - extract:
+      name: all
+      jsonpath: $.data[0].totalConsumption
+contract:
+  编号: API-R-RE-MONTH
+  模块: 回归场景
+  角色:
+  - 企业端
+  阶段: 回归
+  级别: P1
+  风险: 仅消费响应，不含原链写入
+  对照: RE
+  前序:
+  - API-RE-E
+  复用区间:
+  - 来源: API-RE-E
+    起: 1
+    止: 6
+  已见及来源: 用户观察到文本和视频记录，尚缺同账期全量账源。
+  核对: 分别提取应用、API、总消耗与账期。
+  不覆盖: 缺完整流水和冲正，不能替代对账。
+  清理: 销毁本场景内存变量和响应引用，不登出、不写入。
+  本轮判定: 配置阻塞，未实跑

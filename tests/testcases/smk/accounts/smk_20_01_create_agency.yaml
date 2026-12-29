@@ -1,0 +1,60 @@
+case:
+  name: SMK-20-01 运营端_机关建档与账号开通
+  description: |-
+    前置条件：
+    1.运营超级管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营超级管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备新机关资料
+    操作步骤：
+    1.点击「机关管理」和新增机关
+    2.留空必填项尝试保存
+    3.补齐资料保存，检查机关及管理员账号
+    预期结果：
+    缺项被拦截，保存后新增机关并开通对应政府管理员账号
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/government/add
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          governmentName: ${step1.body.governmentName}
+          contactName: ${step1.body.contactName}
+          contactPhone: ${step1.body.contactPhone}
+          contactEmail: ${step1.body.contactEmail}
+          remark: ${step1.body.remark}
+    - assert_status: ${step1.status}
+    - assert_rejection:
+        code: ${step1.error_code}
+    - send_post:
+        url: ${base_url}/admin-api/ops/government/add
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          governmentName: ${step2.body.governmentName}
+          contactName: ${step2.body.contactName}
+          contactPhone: ${step2.body.contactPhone}
+          contactEmail: ${step2.body.contactEmail}
+          remark: ${step2.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/ops/government/page
+        headers:
+          Authorization: Bearer ${step3.token}
+        json:
+          pageNum: ${step3.body.pageNum}
+          pageSize: ${step3.body.pageSize}
+          governmentName: ${step3.body.governmentName}
+          status: ${step3.body.status}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}

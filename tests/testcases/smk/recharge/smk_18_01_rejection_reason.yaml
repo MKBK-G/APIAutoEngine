@@ -1,0 +1,41 @@
+case:
+  name: SMK-18-01 运营端_充值驳回原因必填
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备一笔待核对充值单
+    操作步骤：
+    1.点击「充值管理」，打开待核对单
+    2.点击「驳回」，原因留空
+    3.点击「确认驳回」
+    预期结果：
+    提示填写原因，原单仍待核对
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/rechargeRecord/check
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          id: ${step1.body.id}
+          status: ${step1.body.status}
+          remark: ${step1.body.remark}
+    - assert_status: ${step1.status}
+    - assert_rejection:
+        code: ${step1.error_code}
+    - send_get:
+        url: ${base_url}/admin-api/ops/rechargeRecord/detail
+        headers:
+          Authorization: Bearer ${step2.token}
+        params:
+          rechargeRecordId: ${step2.query.rechargeRecordId}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

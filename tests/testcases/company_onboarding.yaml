@@ -3,19 +3,24 @@ case:
   name: "企业入驻全流程"
   description: "企业申请入驻 -> 运营审核通过 -> 查询进度 -> 企业登录"
 
+  setup:
+    - require_license
+    - require_onboarding_password
+    - prepare_test_contacts
+    - login_as: {role: ops_admin}
+    - upload_file:
+        path: "${license_path}"
+        variable: business_license
   steps:
-    # 生成唯一时间戳，用于构造不重复的企业名与统一社会信用代码
-    - gen_timestamp:
-        name: "timestamp"
-
+    - prepare_application_identity
     # ========== 阶段一：企业端申请入驻 ==========
     - log: "===== 阶段一：企业端申请入驻 ====="
     - send_post:
         url: "${base_url}/admin-api/potral/home/company"
         json:
           companyName: "自动化测试企业${timestamp}"
-          unifiedSocialCreditCode: "91110000AT${timestamp}"
-          businessLicense: "https://example.com/license.jpg"
+          unifiedSocialCreditCode: "${credit_code}"
+          businessLicense: "${business_license}"
           registeredProvince: "北京市"
           registeredCity: "北京市"
           districtCounty: "海淀区"
@@ -33,25 +38,12 @@ case:
     - extract: { name: application_id, jsonpath: "$.data" }
     - log: "申请成功，申请ID = ${application_id}"
 
-    # ========== 阶段二：运营端登录 ==========
-    - log: "===== 阶段二：运营端登录 ====="
-    - send_post:
-        url: "${base_url}/admin-api/login"
-        json:
-          username: "${admin_username}"
-          password: "${admin_password}"
-          code: ""
-    - assert_status: 200
-    - assert_jsonpath: { path: "$.code", expected: 200 }
-    - extract: { name: admin_token, jsonpath: "$.token" }
-    - log: "运营端登录成功，token = ${admin_token}"
-
     # ========== 阶段三：运营端查询并审核 ==========
     - log: "===== 阶段三：运营端查询入驻申请 ====="
     - send_post:
         url: "${base_url}/admin-api/ops/companyEntryApply/page"
         headers:
-          Authorization: "Bearer ${admin_token}"
+          Authorization: "Bearer ${ops_admin_token}"
         json:
           pageNum: 1
           pageSize: 10
@@ -59,21 +51,22 @@ case:
           auditStatus: "PENDING_REVIEW"
     - assert_status: 200
     - assert_jsonpath: { path: "$.code", expected: 200 }
+    - assert_jsonpath: { path: "$.total", expected: 1 }
     # 从分页结果中取第一条（刚提交的申请）的 ID 与关键字段
-    - extract: { name: apply_id, jsonpath: "$.data.list[0].id" }
-    - extract: { name: apply_company, jsonpath: "$.data.list[0].companyName" }
-    - extract: { name: apply_credit_code, jsonpath: "$.data.list[0].unifiedSocialCreditCode" }
+    - extract: { name: apply_id, jsonpath: "$.data[0].id" }
+    - extract: { name: apply_company, jsonpath: "$.data[0].companyName" }
+    - extract: { name: apply_credit_code, jsonpath: "$.data[0].unifiedSocialCreditCode" }
     - log: "查到申请：ID=${apply_id}, 企业=${apply_company}, 信用代码=${apply_credit_code}"
 
     - log: "===== 校验企业名与信用代码一致性 ====="
-    - assert_jsonpath: { path: "$.data.list[0].companyName", expected: "自动化测试企业${timestamp}" }
-    - assert_jsonpath: { path: "$.data.list[0].unifiedSocialCreditCode", expected: "91110000AT${timestamp}" }
+    - assert_jsonpath: { path: "$.data[0].companyName", expected: "自动化测试企业${timestamp}" }
+    - assert_jsonpath: { path: "$.data[0].unifiedSocialCreditCode", expected: "${credit_code}" }
 
     - log: "===== 审核通过 ====="
     - send_post:
         url: "${base_url}/admin-api/ops/companyEntryApply/audit"
         headers:
-          Authorization: "Bearer ${admin_token}"
+          Authorization: "Bearer ${ops_admin_token}"
         json:
           id: "${apply_id}"
           passed: true
@@ -95,6 +88,7 @@ case:
     - assert_jsonpath: { path: "$.data.auditStatus", expected: "APPROVED" }
 
     # ========== 阶段五：企业端登录（步骤9-11） ==========
+    - assert_jsonpath: { path: "$.data.companyName", expected: "自动化测试企业${timestamp}" }
     # 步骤8「从邮箱获取初始密码」需人工填入 config.yaml 的 initial_password
     - log: "===== 阶段五：企业端登录（手机号+初始密码） ====="
     - send_post:
@@ -106,4 +100,10 @@ case:
     - assert_status: 200
     - assert_jsonpath: { path: "$.code", expected: 200 }
     - extract: { name: company_token, jsonpath: "$.token" }
-    - log: "步骤11：企业端登录成功，进入企业工作台，token = ${company_token}"
+    - send_get:
+        url: "${base_url}/admin-api/enterprise/employee/current"
+        headers: {Authorization: "Bearer ${company_token}"}
+    - assert_status: 200
+    - assert_jsonpath: {path: $.code, expected: 200}
+    - assert_jsonpath: {path: $.data.role, expected: ENTERPRISE_ADMIN}
+    - assert_jsonpath: {path: $.data.phone, expected: "${mobile}"}

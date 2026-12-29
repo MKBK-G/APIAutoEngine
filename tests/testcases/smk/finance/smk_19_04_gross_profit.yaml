@@ -1,0 +1,66 @@
+case:
+  name: SMK-19-04 运营端_毛利分析页面巡检
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备有数据的统计周期
+    操作步骤：
+    1.打开「毛利分析」
+    2.选择有数据的时间范围并查询
+    3.切换筛选条件，检查页面和Network响应
+    预期结果：
+    页面正常加载，筛选结果与条件一致，无HTTP 500错误
+  online_readonly: true
+  setup:
+    - login_as:
+        role: ops_admin
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/cost-reconciliation/statistics
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          granularity: DAY
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: income
+        jsonpath: $.data.pointsConvertedIncome
+    - send_post:
+        url: ${base_url}/admin-api/ops/cost-reconciliation/model-gross-profit-details
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+          granularity: DAY
+          modelType: NORMAL
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_gt:
+        path: $.total
+        value: 0
+    - assert_rows:
+        fields:
+          modelType: NORMAL
+    - send_post:
+        url: ${base_url}/admin-api/ops/cost-reconciliation/gross-profit-track
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          granularity: DAY
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: vendor
+        jsonpath: $.data[0].cloudVendor

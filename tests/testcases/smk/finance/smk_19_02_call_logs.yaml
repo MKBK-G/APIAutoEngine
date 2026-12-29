@@ -1,0 +1,64 @@
+case:
+  name: SMK-19-02 运营端_调用流水页面巡检
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备有数据的统计周期
+    操作步骤：
+    1.打开「调用流水」
+    2.选择有数据的时间范围并查询
+    3.切换筛选条件，检查页面和Network响应
+    预期结果：
+    页面正常加载，筛选结果与条件一致，无HTTP 500错误
+  online_readonly: true
+  setup:
+    - login_as:
+        role: ops_admin
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/model-call-record/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: record
+        jsonpath: $.data[0]
+    - send_post:
+        url: ${base_url}/admin-api/ops/model-call-record/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+          callId: ${record.callId}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data[0].id
+        expected: ${record.id}
+    - send_get:
+        url: ${base_url}/admin-api/ops/model-call-record/${record.id}
+        headers:
+          Authorization: Bearer ${token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data.callId
+        expected: ${record.callId}
+    - assert_jsonpath:
+        path: $.data.modelId
+        expected: ${record.modelId}

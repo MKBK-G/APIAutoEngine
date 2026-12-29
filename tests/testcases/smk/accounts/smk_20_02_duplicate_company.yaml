@@ -1,0 +1,103 @@
+case:
+  name: SMK-20-02 运营端_企业创建与信用代码判重
+  description: |-
+    前置条件：
+    1.运营超级管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营超级管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备未入驻企业资料及可用机关
+    操作步骤：
+    1.点击「企业管理」和「创建企业」
+    2.填写资料并绑定机关，保存
+    3.再次创建企业，输入相同信用代码并提交
+    预期结果：
+    首次建档成功，重复信用代码被拦截，仅有一条企业档案
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/company/add
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          vendorKeyConfigs: ${step1.body.vendorKeyConfigs}
+          governmentId: ${step1.body.governmentId}
+          companyName: ${step1.body.companyName}
+          unifiedSocialCreditCode: ${step1.body.unifiedSocialCreditCode}
+          businessLicense: ${step1.body.businessLicense}
+          registeredProvince: ${step1.body.registeredProvince}
+          registeredCity: ${step1.body.registeredCity}
+          contactName: ${step1.body.contactName}
+          contactPosition: ${step1.body.contactPosition}
+          contactPhone: ${step1.body.contactPhone}
+          smsCode: ${step1.body.smsCode}
+          contactEmail: ${step1.body.contactEmail}
+          districtCounty: ${step1.body.districtCounty}
+          industry: ${step1.body.industry}
+          staffSize: ${step1.body.staffSize}
+          officeAddress: ${step1.body.officeAddress}
+          companyProfile: ${step1.body.companyProfile}
+          usageScenarios: ${step1.body.usageScenarios}
+          expectedUserCount: ${step1.body.expectedUserCount}
+          supplementDescription: ${step1.body.supplementDescription}
+          inviteCode: ${step1.body.inviteCode}
+          keyMode: ${step1.body.keyMode}
+          entryMode: ${step1.body.entryMode}
+          entryTime: ${step1.body.entryTime}
+          remark: ${step1.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/ops/company/add
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          vendorKeyConfigs: ${step2.body.vendorKeyConfigs}
+          governmentId: ${step2.body.governmentId}
+          companyName: ${step2.body.companyName}
+          unifiedSocialCreditCode: ${step2.body.unifiedSocialCreditCode}
+          businessLicense: ${step2.body.businessLicense}
+          registeredProvince: ${step2.body.registeredProvince}
+          registeredCity: ${step2.body.registeredCity}
+          contactName: ${step2.body.contactName}
+          contactPosition: ${step2.body.contactPosition}
+          contactPhone: ${step2.body.contactPhone}
+          smsCode: ${step2.body.smsCode}
+          contactEmail: ${step2.body.contactEmail}
+          districtCounty: ${step2.body.districtCounty}
+          industry: ${step2.body.industry}
+          staffSize: ${step2.body.staffSize}
+          officeAddress: ${step2.body.officeAddress}
+          companyProfile: ${step2.body.companyProfile}
+          usageScenarios: ${step2.body.usageScenarios}
+          expectedUserCount: ${step2.body.expectedUserCount}
+          supplementDescription: ${step2.body.supplementDescription}
+          inviteCode: ${step2.body.inviteCode}
+          keyMode: ${step2.body.keyMode}
+          entryMode: ${step2.body.entryMode}
+          entryTime: ${step2.body.entryTime}
+          remark: ${step2.body.remark}
+    - assert_status: ${step2.status}
+    - assert_rejection:
+        code: ${step2.error_code}
+    - send_get:
+        url: ${base_url}/admin-api/ops/company/page
+        headers:
+          Authorization: Bearer ${step3.token}
+        params:
+          pageNum: ${step3.query.pageNum}
+          pageSize: ${step3.query.pageSize}
+          governmentId: ${step3.query.governmentId}
+          companyName: ${step3.query.companyName}
+          keyword: ${step3.query.keyword}
+          industry: ${step3.query.industry}
+          status: ${step3.query.status}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}

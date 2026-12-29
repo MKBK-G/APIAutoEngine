@@ -1,0 +1,58 @@
+case:
+  name: SMK-11-01 企业端_新增员工与首次登录
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备未注册手机号、邮箱和部门
+    操作步骤：
+    1.点击「成员管理」和「添加员工」
+    2.填写姓名、手机号、部门和角色，按页面要求填写邮箱
+    3.点击「添加并生成密码」
+    4.按当前开通方式取得初始密码，在独立窗口登录
+    预期结果：
+    新增一条员工记录，角色及部门正确，初始凭据可登录，明文展示时仅展示一次
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/employee/add
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          deptId: ${step1.body.deptId}
+          name: ${step1.body.name}
+          phone: ${step1.body.phone}
+          email: ${step1.body.email}
+          role: ${step1.body.role}
+          status: ${step1.body.status}
+          assignedPointsQuota: ${step1.body.assignedPointsQuota}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/login
+        json:
+          username: ${step2.username}
+          password: ${step2.password}
+          code: ${step2.code}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: token
+        jsonpath: $.token
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/employee/current
+        headers:
+          Authorization: Bearer ${token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}

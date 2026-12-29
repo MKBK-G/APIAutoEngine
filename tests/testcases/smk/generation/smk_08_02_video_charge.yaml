@@ -1,0 +1,64 @@
+case:
+  name: SMK-08-02 多端场景_视频生成计费核对
+  description: |-
+    前置条件：
+    1.员工登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<员工测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已授权模型和充足余额
+    2.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    记录生效售价和积分汇率
+    操作步骤：
+    1.记录企业可用积分和任务占用
+    2.点击「AI视频生成」，填写合法参数并记录预估积分
+    3.点击「生成」，记录任务ID，处理中查看占用
+    4.完成后在「视频生成记录」「调用记录」「费用中心」核对同一笔实扣
+    5.运营端在「调用流水」按关联单号核对预扣、实扣和释放
+    6.按同渠道、模型和时间核对用量分析及毛利汇总，专属Key且账单同步后核对三级对账
+    预期结果：
+    实扣符合生效计价，预扣差额释放，单笔记录一致，汇总按各自统计口径可复算
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/record/video/page
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          pageNum: ${step1.body.pageNum}
+          pageSize: ${step1.body.pageSize}
+          status: ${step1.body.status}
+          startTime: ${step1.body.startTime}
+          endTime: ${step1.body.endTime}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step1.path}
+        expected: ${step1.expected}
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/consumption/page
+        headers:
+          Authorization: Bearer ${step2.token}
+        params:
+          pageNum: ${step2.query.pageNum}
+          pageSize: ${step2.query.pageSize}
+          companyId: ${step2.query.companyId}
+          memberName: ${step2.query.memberName}
+          modelType: ${step2.query.modelType}
+          deptId: ${step2.query.deptId}
+          capability: ${step2.query.capability}
+          beginTime: ${step2.query.beginTime}
+          endTime: ${step2.query.endTime}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

@@ -1,0 +1,14 @@
+case:
+  name: SMK-26-04 运营端_未登录内页拦截
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备隐身窗口及运营端「企业管理」内页地址
+    操作步骤：
+    1.在未登录窗口输入内页地址
+    2.按回车，检查页面与请求
+    预期结果：
+    跳转登录页，无业务数据展示
+  steps:
+    - manual_review: 运营端_未登录内页拦截，需浏览器或补充接口契约

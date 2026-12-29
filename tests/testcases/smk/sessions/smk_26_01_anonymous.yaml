@@ -1,0 +1,25 @@
+case:
+  name: SMK-26-01 多端场景_未登录接口拦截
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备无登录态的测试客户端和已确认的业务查询接口
+    操作步骤：
+    1.清除请求中的Cookie和Token
+    2.请求运营账号列表查询接口
+    3.查看响应状态及业务码
+    预期结果：
+    返回401，未返回业务数据
+  online_readonly: true
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/ops/account/page
+        params:
+          pageNum: 1
+          pageSize: 5
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 401
+    - assert_access_denied: 401

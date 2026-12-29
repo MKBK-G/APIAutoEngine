@@ -1,0 +1,20 @@
+case:
+  name: SMK-03-02 企业端_入驻必填项拦截
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备未入驻企业和未登录窗口
+    操作步骤：
+    1.点击「申请入驻」
+    2.填写企业资料，留空企业名称
+    3.点击「下一步」
+    预期结果：
+    提示企业名称必填，停留在企业信息步骤
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/potral/home/company
+        json: ${step1.body}
+    - assert_status: ${step1.status}
+    - assert_rejection:
+        code: ${step1.error_code}

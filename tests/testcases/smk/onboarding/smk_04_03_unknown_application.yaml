@@ -1,0 +1,26 @@
+case:
+  name: SMK-04-03 企业端_查询不存在的申请
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备格式正确但不存在的申请编号
+    操作步骤：
+    1.点击「查询申请进度」
+    2.输入编号，点击查询
+    预期结果：
+    显示无记录提示，未返回其他企业信息
+  online_readonly: true
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/portal/home/company/progress
+        params:
+          keyword: 000000000ZZZZZZZZZZZ
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 500
+    - assert_jsonpath:
+        path: $.msg
+        expected: 未查询到申请记录
+    - assert_no_business_data

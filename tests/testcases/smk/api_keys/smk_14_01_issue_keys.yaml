@@ -1,0 +1,43 @@
+case:
+  name: SMK-14-01 企业端_批量开通API Key与员工查看
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备两名未开通员工及一名对照员工
+    操作步骤：
+    1.点击「API管理」和「开通 API Key」
+    2.勾选两名员工，指定授权模型并提交
+    3.核对列表和有效Key统计卡
+    4.分别登录两名员工的「我的 API」，核对本人状态、授权模型和用量
+    5.登录对照员工查看「我的 API」
+    预期结果：
+    两名员工各有独立Key，计数增加2，授权与用量对应本人，对照员工显示未开通
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/open-api-key/add
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          userId: ${step1.body.userId}
+          apiKeyName: ${step1.body.apiKeyName}
+          all: ${step1.body.all}
+          modelIds: ${step1.body.modelIds}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/my-api/key
+        headers:
+          Authorization: Bearer ${step2.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

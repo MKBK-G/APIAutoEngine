@@ -1,0 +1,17 @@
+case:
+  name: SMK-28-05 企业端_跨企业API Key隔离
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备企业A和B的独立账号及B的测试API Key标识
+    操作步骤：
+    1.登录企业A
+    2.用A的会话访问B的测试API Key详情地址或查询接口
+    3.核对页面及响应
+    预期结果：
+    拒绝访问或返回空结果，未泄露B的数据
+  online_readonly: true
+  steps:
+    - check_company_isolation:
+        resource: keys

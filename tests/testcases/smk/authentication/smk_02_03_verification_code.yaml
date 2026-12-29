@@ -1,0 +1,23 @@
+case:
+  name: SMK-02-03 多端场景_忘记密码仅获取验证码
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备绑定邮箱的正常账号，已上线找回入口
+    操作步骤：
+    1.点击「登录」
+    2.点击「忘记密码？」
+    3.输入绑定邮箱，点击「获取验证码」
+    4.返回登录弹框，使用原密码登录
+    预期结果：
+    验证码可获取，未提交重置时原密码仍可登录
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/portal/home/password/forgot/send-code
+        json:
+          email: ${step1.body.email}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200

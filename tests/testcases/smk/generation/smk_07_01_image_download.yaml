@@ -1,0 +1,58 @@
+case:
+  name: SMK-07-01 企业端_图片生成与下载
+  description: |-
+    前置条件：
+    1.员工登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<员工测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    余额充足，图片模型已上架并授权
+    操作步骤：
+    1.点击「AI图片生成」
+    2.选择模型，输入提示词，设置尺寸和张数
+    3.调整张数，查看预估积分，点击「生成」
+    4.等待完成，预览并下载图片
+    5.打开「图片生成记录」查找本次任务
+    预期结果：
+    预估积分随参数变化，图片可预览和下载，生成记录与任务一致
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/gen/image/generate
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          userId: ${step1.body.userId}
+          modelId: ${step1.body.modelId}
+          prompt: ${step1.body.prompt}
+          images: ${step1.body.images}
+          n: ${step1.body.n}
+          size: ${step1.body.size}
+          quality: ${step1.body.quality}
+          outputFormat: ${step1.body.outputFormat}
+          background: ${step1.body.background}
+          extra: ${step1.body.extra}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step1.path}
+        expected: ${step1.expected}
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/record/image/page
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          pageNum: ${step2.body.pageNum}
+          pageSize: ${step2.body.pageSize}
+          status: ${step2.body.status}
+          startTime: ${step2.body.startTime}
+          endTime: ${step2.body.endTime}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

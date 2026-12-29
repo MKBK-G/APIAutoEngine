@@ -1,0 +1,29 @@
+﻿case:
+  name: SMK-09-01 企业端_文本对话与历史会话
+  description: |-
+    前置条件：
+    1.员工登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<员工测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    余额充足，文本模型已授权
+    操作步骤：
+    1.点击「AI文本生成」和「新建会话」
+    2.选择模型，输入「你好」，点击发送
+    3.等待流式输出完成，点击复制
+    4.刷新页面，从历史会话打开本轮对话
+    5.在费用明细核对本轮积分
+    预期结果：
+    回复完整可复制，历史会话保留，扣费与本轮计价一致
+  online_change: true
+  setup:
+    - prepare_chat_cost_check: {model_code: deepseek-flash-app}
+  steps:
+    - create_chat_session:
+        model_id: ${model_id}
+    - send_chat:
+        content: 你好
+    - assert_chat_reply:
+        retries: 5
+    - check_chat_cost

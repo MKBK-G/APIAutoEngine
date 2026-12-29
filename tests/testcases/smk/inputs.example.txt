@@ -1,0 +1,1174 @@
+accounts:
+  company_admin:
+    username: <填写>
+    password: <填写>
+    code: ''
+  company_employee:
+    username: <填写>
+    password: <填写>
+    code: ''
+  ops_admin:
+    username: <填写>
+    password: <填写>
+    code: ''
+  government_admin:
+    username: <填写>
+    password: <填写>
+    code: ''
+SMK-02-01:
+  step1:
+    code: <填写>
+    error_code: <填写>
+    password: <填写>
+    status: <填写>
+    username: <填写>
+SMK-02-02:
+  step1:
+    code: <填写>
+    error_code: <填写>
+    password: <填写>
+    status: <填写>
+    username: <填写>
+SMK-02-03:
+  step1:
+    body:
+      email: <填写>
+SMK-02-04:
+  step1:
+    body:
+      email: <填写>
+  step2:
+    body:
+      code: <填写>
+      confirmPassword: <填写>
+      email: <填写>
+      newPassword: <填写>
+    headers:
+      Idempotency-Key: <填写>
+  step3:
+    code: <填写>
+    error_code: <填写>
+    password: <填写>
+    status: <填写>
+    username: <填写>
+  step4:
+    code: <填写>
+    password: <填写>
+    username: <填写>
+SMK-03-01:
+  step1:
+    body:
+      businessLicense: <填写>
+      companyName: <填写>
+      companyProfile: <填写>
+      contactEmail: <填写>
+      contactName: <填写>
+      contactPhone: <填写>
+      contactPosition: <填写>
+      districtCounty: <填写>
+      entryMode: <填写>
+      entryTime: <填写>
+      expectedUserCount: <填写>
+      governmentId: <填写>
+      industry: <填写>
+      inviteCode: <填写>
+      keyMode: <填写>
+      officeAddress: <填写>
+      registeredCity: <填写>
+      registeredProvince: <填写>
+      remark: <填写>
+      smsCode: <填写>
+      staffSize: <填写>
+      supplementDescription: <填写>
+      unifiedSocialCreditCode: <填写>
+      usageScenarios: <填写>
+      vendorKeyConfigs: <填写>
+  step2:
+    body:
+      auditStatus: <填写>
+      companyName: <填写>
+      notificationStatus: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-03-02:
+  step1:
+    body: <填写>
+    error_code: <填写>
+    status: <填写>
+SMK-04-02:
+  step1:
+    body:
+      applicationNo: <填写>
+      businessLicense: <填写>
+      companyName: <填写>
+      companyProfile: <填写>
+      contactEmail: <填写>
+      contactName: <填写>
+      contactPhone: <填写>
+      contactPosition: <填写>
+      districtCounty: <填写>
+      expectedUserCount: <填写>
+      governmentId: <填写>
+      industry: <填写>
+      officeAddress: <填写>
+      registeredCity: <填写>
+      registeredProvince: <填写>
+      remark: <填写>
+      staffSize: <填写>
+      supplementDescription: <填写>
+      unifiedSocialCreditCode: <填写>
+      usageScenarios: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      keyword: <填写>
+SMK-05-01:
+  step1:
+    body:
+      id: <填写>
+      passed: <填写>
+      remark: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      keyword: <填写>
+  step3:
+    code: <填写>
+    password: <填写>
+    username: <填写>
+SMK-07-01:
+  step1:
+    body:
+      background: <填写>
+      extra: <填写>
+      images: <填写>
+      modelId: <填写>
+      n: <填写>
+      outputFormat: <填写>
+      prompt: <填写>
+      quality: <填写>
+      size: <填写>
+      userId: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step2:
+    body:
+      endTime: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      startTime: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-07-02:
+  step1:
+    body:
+      endTime: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      startTime: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      beginTime: <填写>
+      capability: <填写>
+      companyId: <填写>
+      deptId: <填写>
+      endTime: <填写>
+      memberName: <填写>
+      modelType: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    token: <填写>
+SMK-08-01:
+  step1:
+    body:
+      aspectRatio: <填写>
+      contents: <填写>
+      duration: <填写>
+      extra: <填写>
+      modelId: <填写>
+      prompt: <填写>
+      resolution: <填写>
+      userId: <填写>
+    token: <填写>
+  step2:
+    body:
+      recordNo: <填写>
+      userId: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    body:
+      endTime: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      startTime: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-08-02:
+  step1:
+    body:
+      endTime: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      startTime: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      beginTime: <填写>
+      capability: <填写>
+      companyId: <填写>
+      deptId: <填写>
+      endTime: <填写>
+      memberName: <填写>
+      modelType: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    token: <填写>
+SMK-09-01:
+  step1:
+    minimum: <填写>
+    model_code: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      beginTime: <填写>
+      capability: <填写>
+      companyId: <填写>
+      deptId: <填写>
+      endTime: <填写>
+      memberName: <填写>
+      modelType: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+SMK-10-01:
+  step1:
+    body:
+      background: <填写>
+      extra: <填写>
+      images: <填写>
+      modelId: <填写>
+      n: <填写>
+      outputFormat: <填写>
+      prompt: <填写>
+      quality: <填写>
+      size: <填写>
+      userId: <填写>
+    error_code: <填写>
+    status: <填写>
+    token: <填写>
+  step2:
+    body:
+      endTime: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      startTime: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    query:
+      beginTime: <填写>
+      capability: <填写>
+      companyId: <填写>
+      deptId: <填写>
+      endTime: <填写>
+      memberName: <填写>
+      modelType: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    token: <填写>
+SMK-11-01:
+  step1:
+    body:
+      assignedPointsQuota: <填写>
+      deptId: <填写>
+      email: <填写>
+      name: <填写>
+      phone: <填写>
+      role: <填写>
+      status: <填写>
+    token: <填写>
+  step2:
+    code: <填写>
+    password: <填写>
+    username: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+SMK-11-02:
+  step1:
+    body:
+      email: <填写>
+      id: <填写>
+    token: <填写>
+  step2:
+    code: <填写>
+    error_code: <填写>
+    password: <填写>
+    status: <填写>
+    username: <填写>
+  step3:
+    code: <填写>
+    password: <填写>
+    username: <填写>
+SMK-11-03:
+  step2:
+    status: <填写>
+    error_code: <填写>
+SMK-12-01:
+  step1:
+    body:
+      deptName: <填写>
+      leader: <填写>
+      parentDeptId: <填写>
+    token: <填写>
+  step2:
+    body:
+      deptId: <填写>
+      deptName: <填写>
+      leader: <填写>
+      parentDeptId: <填写>
+    token: <填写>
+  step3:
+    body:
+      keyword: <填写>
+      parentDeptId: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-12-02:
+  step1:
+    body:
+      capability: <填写>
+      cloudVendor: <填写>
+    token: <填写>
+  step2:
+    body:
+      deptId: <填写>
+      modelIds: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step4:
+    body:
+      deptId: <填写>
+      modelIds: <填写>
+    token: <填写>
+SMK-13-01:
+  step1:
+    body:
+      assignedPointsQuota: <填写>
+      employeeId: <填写>
+    token: <填写>
+  step2:
+    body:
+      background: <填写>
+      extra: <填写>
+      images: <填写>
+      modelId: <填写>
+      n: <填写>
+      outputFormat: <填写>
+      prompt: <填写>
+      quality: <填写>
+      size: <填写>
+      userId: <填写>
+    error_code: <填写>
+    status: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step4:
+    body:
+      assignedPointsQuota: <填写>
+      employeeId: <填写>
+    token: <填写>
+SMK-13-02:
+  step1:
+    body:
+      assignedPointsQuota: <填写>
+      deptId: <填写>
+    token: <填写>
+  step2:
+    body:
+      background: <填写>
+      extra: <填写>
+      images: <填写>
+      modelId: <填写>
+      n: <填写>
+      outputFormat: <填写>
+      prompt: <填写>
+      quality: <填写>
+      size: <填写>
+      userId: <填写>
+    error_code: <填写>
+    status: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step4:
+    body:
+      assignedPointsQuota: <填写>
+      deptId: <填写>
+    token: <填写>
+SMK-14-01:
+  step1:
+    body:
+      all: <填写>
+      apiKeyName: <填写>
+      modelIds: <填写>
+      userId: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-14-02:
+  step1:
+    id: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-14-03:
+  step1:
+    body:
+      id: <填写>
+      status: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-16-01:
+  step1:
+    body:
+      rechargeAmount: <填写>
+      transferVoucher: null
+SMK-17-01:
+  step1:
+    expected: <填写>
+    path: <填写>
+    query:
+      rechargeRecordId: <填写>
+    token: <填写>
+  step2:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    token: <填写>
+  step3:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    error_code: <填写>
+    status: <填写>
+    token: <填写>
+  step4:
+    expected: <填写>
+    path: <填写>
+    query:
+      companyId: <填写>
+      companyName: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      status: <填写>
+    token: <填写>
+  step5:
+    expected: <填写>
+    path: <填写>
+    query:
+      beginTime: <填写>
+      capability: <填写>
+      companyId: <填写>
+      deptId: <填写>
+      endTime: <填写>
+      memberName: <填写>
+      modelType: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    token: <填写>
+SMK-18-01:
+  step1:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    error_code: <填写>
+    status: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      rechargeRecordId: <填写>
+    token: <填写>
+SMK-18-02:
+  step1:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    token: <填写>
+  step2:
+    body:
+      id: <填写>
+      rechargeAmount: <填写>
+      transferVoucher: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-19-01:
+  step1:
+    expected: <填写>
+    path: <填写>
+    query:
+      companyName: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    token: <填写>
+  step2:
+    body:
+      adjustDescription: <填写>
+      adjustPoints: <填写>
+      adjustType: <填写>
+      companyId: <填写>
+      companyName: <填写>
+      reasonCategory: <填写>
+      relatedBillNo: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    query:
+      companyId: <填写>
+      companyName: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      queryType: <填写>
+    token: <填写>
+  step4:
+    body:
+      adjustDescription: <填写>
+      adjustPoints: <填写>
+      adjustType: <填写>
+      companyId: <填写>
+      companyName: <填写>
+      reasonCategory: <填写>
+      relatedBillNo: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step5:
+    expected: <填写>
+    path: <填写>
+    query:
+      companyName: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    token: <填写>
+SMK-20-01:
+  step1:
+    body:
+      contactEmail: <填写>
+      contactName: <填写>
+      contactPhone: <填写>
+      governmentName: <填写>
+      remark: <填写>
+    error_code: <填写>
+    status: <填写>
+    token: <填写>
+  step2:
+    body:
+      contactEmail: <填写>
+      contactName: <填写>
+      contactPhone: <填写>
+      governmentName: <填写>
+      remark: <填写>
+    token: <填写>
+  step3:
+    body:
+      governmentName: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+SMK-20-02:
+  step1:
+    body:
+      businessLicense: <填写>
+      companyName: <填写>
+      companyProfile: <填写>
+      contactEmail: <填写>
+      contactName: <填写>
+      contactPhone: <填写>
+      contactPosition: <填写>
+      districtCounty: <填写>
+      entryMode: <填写>
+      entryTime: <填写>
+      expectedUserCount: <填写>
+      governmentId: <填写>
+      industry: <填写>
+      inviteCode: <填写>
+      keyMode: <填写>
+      officeAddress: <填写>
+      registeredCity: <填写>
+      registeredProvince: <填写>
+      remark: <填写>
+      smsCode: <填写>
+      staffSize: <填写>
+      supplementDescription: <填写>
+      unifiedSocialCreditCode: <填写>
+      usageScenarios: <填写>
+      vendorKeyConfigs: <填写>
+    token: <填写>
+  step2:
+    body:
+      businessLicense: <填写>
+      companyName: <填写>
+      companyProfile: <填写>
+      contactEmail: <填写>
+      contactName: <填写>
+      contactPhone: <填写>
+      contactPosition: <填写>
+      districtCounty: <填写>
+      entryMode: <填写>
+      entryTime: <填写>
+      expectedUserCount: <填写>
+      governmentId: <填写>
+      industry: <填写>
+      inviteCode: <填写>
+      keyMode: <填写>
+      officeAddress: <填写>
+      registeredCity: <填写>
+      registeredProvince: <填写>
+      remark: <填写>
+      smsCode: <填写>
+      staffSize: <填写>
+      supplementDescription: <填写>
+      unifiedSocialCreditCode: <填写>
+      usageScenarios: <填写>
+      vendorKeyConfigs: <填写>
+    error_code: <填写>
+    status: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    query:
+      companyName: <填写>
+      governmentId: <填写>
+      industry: <填写>
+      keyword: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      status: <填写>
+    token: <填写>
+SMK-20-03:
+  step1:
+    body:
+      id: <填写>
+      passed: <填写>
+    token: <填写>
+  step2:
+    code: <填写>
+    error_code: <填写>
+    password: <填写>
+    status: <填写>
+    username: <填写>
+  step3:
+    body:
+      id: <填写>
+      passed: <填写>
+    token: <填写>
+  step4:
+    code: <填写>
+    password: <填写>
+    username: <填写>
+SMK-21-02:
+  step1:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    token: <填写>
+SMK-21-03:
+  step1:
+    body:
+      companyIds: <填写>
+      id: <填写>
+      remark: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step4:
+    body:
+      companyIds: <填写>
+      id: <填写>
+      remark: <填写>
+    token: <填写>
+SMK-21-04:
+  step1:
+    expected: <填写>
+    id: <填写>
+    path: <填写>
+    token: <填写>
+  step2:
+    body:
+      billingConfig: <填写>
+      billingMode: <填写>
+      billingUnit: <填写>
+      companyWhitelist: <填写>
+      description: <填写>
+      effectiveDate: <填写>
+      effectiveTime: <填写>
+      estimatedCost: <填写>
+      id: <填写>
+      influenceScope: <填写>
+      minimumBillingConfig: <填写>
+      modelIcon: <填写>
+      modelName: <填写>
+      modelType: <填写>
+      pointsWarningValue: <填写>
+      reconModelCode: <填写>
+      remark: <填写>
+      status: <填写>
+      systemPrice: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    id: <填写>
+    path: <填写>
+    token: <填写>
+  step4:
+    body:
+      billingConfig: <填写>
+      billingMode: <填写>
+      billingUnit: <填写>
+      companyWhitelist: <填写>
+      description: <填写>
+      effectiveDate: <填写>
+      effectiveTime: <填写>
+      estimatedCost: <填写>
+      id: <填写>
+      influenceScope: <填写>
+      minimumBillingConfig: <填写>
+      modelIcon: <填写>
+      modelName: <填写>
+      modelType: <填写>
+      pointsWarningValue: <填写>
+      reconModelCode: <填写>
+      remark: <填写>
+      status: <填写>
+      systemPrice: <填写>
+    token: <填写>
+SMK-21-06:
+  step1:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    body:
+      id: <填写>
+      remark: <填写>
+      status: <填写>
+    token: <填写>
+SMK-21-07:
+  step1:
+    body:
+      companyIds: <填写>
+      id: <填写>
+      remark: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step4:
+    body:
+      companyIds: <填写>
+      id: <填写>
+      remark: <填写>
+    token: <填写>
+SMK-21-08:
+  step1:
+    expected: <填写>
+    id: <填写>
+    path: <填写>
+    token: <填写>
+  step2:
+    body:
+      billingConfig: <填写>
+      billingMode: <填写>
+      billingUnit: <填写>
+      companyWhitelist: <填写>
+      description: <填写>
+      effectiveDate: <填写>
+      effectiveTime: <填写>
+      estimatedCost: <填写>
+      id: <填写>
+      influenceScope: <填写>
+      minimumBillingConfig: <填写>
+      modelIcon: <填写>
+      modelName: <填写>
+      modelType: <填写>
+      pointsWarningValue: <填写>
+      reconModelCode: <填写>
+      remark: <填写>
+      status: <填写>
+      systemPrice: <填写>
+    token: <填写>
+  step3:
+    expected: <填写>
+    id: <填写>
+    path: <填写>
+    token: <填写>
+  step4:
+    body:
+      billingConfig: <填写>
+      billingMode: <填写>
+      billingUnit: <填写>
+      companyWhitelist: <填写>
+      description: <填写>
+      effectiveDate: <填写>
+      effectiveTime: <填写>
+      estimatedCost: <填写>
+      id: <填写>
+      influenceScope: <填写>
+      minimumBillingConfig: <填写>
+      modelIcon: <填写>
+      modelName: <填写>
+      modelType: <填写>
+      pointsWarningValue: <填写>
+      reconModelCode: <填写>
+      remark: <填写>
+      status: <填写>
+      systemPrice: <填写>
+    token: <填写>
+SMK-22-01:
+  step1:
+    body:
+      capability: <填写>
+      cloudVendor: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      vendorModelCode: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step2:
+    body:
+      companyId: <填写>
+      companyName: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    expected: <填写>
+    path: <填写>
+    token: <填写>
+  step3:
+    body:
+      capability: <填写>
+      cloudVendor: <填写>
+      companyDefaultImageLimit: <填写>
+      companyDefaultImageWindowSeconds: <填写>
+      companyDefaultMaxConcurrency: <填写>
+      companyDefaultRequestLimit: <填写>
+      companyDefaultRequestWindowSeconds: <填写>
+      companyDefaultTokenLimit: <填写>
+      companyDefaultTokenWindowSeconds: <填写>
+      id: <填写>
+      platformImageLimit: <填写>
+      platformImageWindowSeconds: <填写>
+      platformMaxConcurrency: <填写>
+      platformRequestLimit: <填写>
+      platformRequestWindowSeconds: <填写>
+      platformTokenLimit: <填写>
+      platformTokenWindowSeconds: <填写>
+      remark: <填写>
+      vendorModelCode: <填写>
+    token: <填写>
+  step4:
+    expected: <填写>
+    id: <填写>
+    path: <填写>
+    token: <填写>
+  step5:
+    body:
+      capability: <填写>
+      cloudVendor: <填写>
+      companyDefaultImageLimit: <填写>
+      companyDefaultImageWindowSeconds: <填写>
+      companyDefaultMaxConcurrency: <填写>
+      companyDefaultRequestLimit: <填写>
+      companyDefaultRequestWindowSeconds: <填写>
+      companyDefaultTokenLimit: <填写>
+      companyDefaultTokenWindowSeconds: <填写>
+      id: <填写>
+      platformImageLimit: <填写>
+      platformImageWindowSeconds: <填写>
+      platformMaxConcurrency: <填写>
+      platformRequestLimit: <填写>
+      platformRequestWindowSeconds: <填写>
+      platformTokenLimit: <填写>
+      platformTokenWindowSeconds: <填写>
+      remark: <填写>
+      vendorModelCode: <填写>
+    token: <填写>
+SMK-25-03:
+  step1:
+    body:
+      agencyName: <填写>
+      email: <填写>
+      governmentId: <填写>
+      loginPhone: <填写>
+      name: <填写>
+      permissionScope: <填写>
+      primaryAccount: <填写>
+      status: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      governmentId: <填写>
+      loginPhone: <填写>
+      name: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      permissionScope: <填写>
+      status: <填写>
+    token: <填写>
+SMK-25-06:
+  step1:
+    error_code: <填写>
+    id: <填写>
+    status: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      governmentId: <填写>
+      loginPhone: <填写>
+      name: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      permissionScope: <填写>
+      status: <填写>
+    token: <填写>
+SMK-25-08:
+  step1:
+    error_code: <填写>
+    id: <填写>
+    status: <填写>
+    token: <填写>
+  step2:
+    expected: <填写>
+    path: <填写>
+    query:
+      governmentId: <填写>
+      loginPhone: <填写>
+      name: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      permissionScope: <填写>
+      status: <填写>
+    token: <填写>
+SMK-26-03:
+  step1:
+    expected: <填写>
+    path: <填写>
+    status: <填写>
+    token: <填写>
+SMK-26-05:
+  step1:
+    expected: <填写>
+    path: <填写>
+    query:
+      accountType: <填写>
+      loginPhone: <填写>
+      name: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      status: <填写>
+    status: <填写>
+    token: <填写>
+SMK-26-07:
+  step1:
+    expected: <填写>
+    path: <填写>
+    status: <填写>
+    token: <填写>
+SMK-27-03:
+  step1:
+    body:
+      companyId: <填写>
+      deptId: <填写>
+      keyword: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      role: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    status: <填写>
+    token: <填写>
+SMK-27-04:
+  step1:
+    expected: <填写>
+    path: <填写>
+    status: <填写>
+    token: <填写>
+SMK-27-05:
+  step1:
+    body:
+      deptId: <填写>
+      keyword: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      status: <填写>
+    expected: <填写>
+    path: <填写>
+    status: <填写>
+    token: <填写>
+SMK-27-06:
+  step1:
+    expected: <填写>
+    path: <填写>
+    query:
+      governmentId: <填写>
+      loginPhone: <填写>
+      name: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      permissionScope: <填写>
+      status: <填写>
+    status: <填写>
+    token: <填写>
+SMK-28-01:
+  step1:
+    expected: <填写>
+    forbidden: <填写>
+    path: <填写>
+    query:
+      endDate: <填写>
+      endMonth: <填写>
+      industry: <填写>
+      keyword: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      sortBy: <填写>
+      startDate: <填写>
+      startMonth: <填写>
+      status: <填写>
+    status: <填写>
+    token: <填写>
+SMK-28-03:
+  step1:
+    expected: <填写>
+    forbidden: <填写>
+    path: <填写>
+    query:
+      beginTime: <填写>
+      callStatus: <填写>
+      capability: <填写>
+      deptId: <填写>
+      endTime: <填写>
+      memberName: <填写>
+      modelType: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    status: <填写>
+    token: <填写>
+SMK-28-04:
+  step1:
+    expected: <填写>
+    forbidden: <填写>
+    path: <填写>
+    query:
+      companyId: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+    status: <填写>
+    token: <填写>
+SMK-28-05:
+  step1:
+    body:
+      deptId: <填写>
+      keyword: <填写>
+      pageNum: <填写>
+      pageSize: <填写>
+      status: <填写>
+    expected: <填写>
+    forbidden: <填写>
+    path: <填写>
+    status: <填写>
+    token: <填写>

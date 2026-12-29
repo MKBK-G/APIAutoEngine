@@ -1,0 +1,64 @@
+case:
+  name: SMK-21-07 多端场景_API模型管理企业白名单
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已上架的专用测试模型及企业A和B的账号，已开放白名单功能
+    操作步骤：
+    1.进入「API模型管理」，记录原授权范围
+    2.设置模型白名单，仅选择企业A并保存
+    3.企业A、B分别刷新模型列表并尝试调用
+    4.恢复原配置
+    预期结果：
+    A可见可用，B不可见且新调用被拒绝
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/whitelist
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          id: ${step1.body.id}
+          companyIds: ${step1.body.companyIds}
+          remark: ${step1.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/open-api-key/model-plaza
+        headers:
+          Authorization: Bearer ${step2.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/open-api-key/model-plaza
+        headers:
+          Authorization: Bearer ${step3.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/whitelist
+        headers:
+          Authorization: Bearer ${step4.token}
+        json:
+          id: ${step4.body.id}
+          companyIds: ${step4.body.companyIds}
+          remark: ${step4.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200

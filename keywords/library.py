@@ -1,13 +1,15 @@
-from core.context import TestContext
+﻿from core.context import TestContext
 from core.http_client import HttpClient
 from keywords.assertions import AssertKeywords
+from keywords.business import BusinessKeywords
+from keywords.reversible import ReversibleKeywords
 from keywords.chat import ChatKeywords
 from keywords.request import RequestKeywords
 from keywords.utils import UtilKeywords
 from keywords.variables import VariableKeywords
 
 
-class KeywordLibrary(RequestKeywords, AssertKeywords, VariableKeywords, UtilKeywords, ChatKeywords):
+class KeywordLibrary(RequestKeywords, AssertKeywords, VariableKeywords, UtilKeywords, ChatKeywords, BusinessKeywords, ReversibleKeywords):
     """统一关键字库：聚合所有关键字能力，供代码式与 YAML 用例共用。
 
     通过多继承把各类关键字方法（send_post、assert_status、extract…）挂到同一个对象上，

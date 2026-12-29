@@ -10,12 +10,10 @@ case:
   name: "企业端_应用生文模型调用"
   description: "登录企业端，拉取已授权生文模型，逐个发送「你好」并校验助手回复已落库"
   steps:
-    # 该用例只适用于 perf 环境；默认 --env vland 时自动 skip，避免误跑
-    - skip_unless_base_url: "shtokens-perf.vlanddigital.com"
+    - skip_unless_base_url: "https://tec.vlanddigital.com/model-hub-api"
+    - require_company_account
     # 企业端登录：token 存入 ${company_token}，后续请求自动带 Bearer 头
-    - company_login:
-        username: "${company_username}"
-        password: "${company_password}"
+    - login_as: {role: company_admin}
     # 模型广场：拉取已授权的生文模型列表，存入 ${chat_models}
     - fetch_chat_models:
         models_var: "chat_models"

@@ -1,0 +1,98 @@
+case:
+  name: SMK-17-01 多端场景_充值到账和重复入账拦截
+  description: |-
+    前置条件：
+    1.准备100元待核对测试单，汇率为1元兑10积分，记录余额B0
+    2.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    3.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    操作步骤：
+    1.点击「充值管理」，找到该单并打开凭证大图
+    2.检查未勾选确认时的入账按钮
+    3.核对金额和打款账户后勾选确认，点击「确认到账，入积分」
+    4.刷新页面，在测试环境尝试重复确认同一单
+    5.核对运营流水及企业端状态和余额
+    预期结果：
+    未勾选时不可确认，两端显示已到账，仅一条入账流水，余额为B0加1000积分
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/ops/rechargeRecord/detail
+        headers:
+          Authorization: Bearer ${step1.token}
+        params:
+          rechargeRecordId: ${step1.query.rechargeRecordId}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step1.path}
+        expected: ${step1.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/rechargeRecord/check
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          id: ${step2.body.id}
+          status: ${step2.body.status}
+          remark: ${step2.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/ops/rechargeRecord/check
+        headers:
+          Authorization: Bearer ${step3.token}
+        json:
+          id: ${step3.body.id}
+          status: ${step3.body.status}
+          remark: ${step3.body.remark}
+    - assert_status: ${step3.status}
+    - assert_rejection:
+        code: ${step3.error_code}
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/page
+        headers:
+          Authorization: Bearer ${step4.token}
+        params:
+          pageNum: ${step4.query.pageNum}
+          pageSize: ${step4.query.pageSize}
+          companyName: ${step4.query.companyName}
+          companyId: ${step4.query.companyId}
+          status: ${step4.query.status}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step4.path}
+        expected: ${step4.expected}
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/consumption/page
+        headers:
+          Authorization: Bearer ${step5.token}
+        params:
+          pageNum: ${step5.query.pageNum}
+          pageSize: ${step5.query.pageSize}
+          companyId: ${step5.query.companyId}
+          memberName: ${step5.query.memberName}
+          modelType: ${step5.query.modelType}
+          deptId: ${step5.query.deptId}
+          capability: ${step5.query.capability}
+          beginTime: ${step5.query.beginTime}
+          endTime: ${step5.query.endTime}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step5.path}
+        expected: ${step5.expected}

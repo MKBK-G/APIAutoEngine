@@ -1,0 +1,47 @@
+case:
+  name: SMK-01-01 企业端_统一登录与刷新
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.未登录，准备有效企业账号
+    操作步骤：
+    1.点击门户首页「登录」
+    2.输入账号：<企业测试账号>
+    3.输入密码：<对应测试密码>
+    4.点击「登录」
+    5.按 F5 刷新页面
+    预期结果：
+    进入企业工作台，菜单与角色一致，刷新后会话保持
+  online_readonly: true
+  setup:
+    - login_as: {role: company_admin}
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/employee/current
+        headers:
+          Authorization: Bearer ${token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data.role
+        expected: ENTERPRISE_ADMIN
+    - extract:
+        name: current_id
+        jsonpath: $.data.id
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/employee/current
+        headers:
+          Authorization: Bearer ${token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data.role
+        expected: ENTERPRISE_ADMIN
+    - assert_jsonpath:
+        path: $.data.id
+        expected: ${current_id}

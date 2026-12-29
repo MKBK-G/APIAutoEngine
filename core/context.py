@@ -30,7 +30,7 @@ class TestContext:
     def set_var(self, name: str, value: Any) -> None:
         # 写入/覆盖变量池，例如 extract 关键字提取 token 后调用
         self.variables[name] = value
-        logger.info(f"set_var  {name} = {value!r}")
+        logger.info("set_var %s", name)
 
     def get_var(self, name: str, default: Any = None) -> Any:
         return self.variables.get(name, default)

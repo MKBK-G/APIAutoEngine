@@ -1,0 +1,16 @@
+case:
+  name: SMK-28-01 政府端_跨机关企业隔离
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备机关G1和G2的独立测试账号及G2所属企业
+    操作步骤：
+    1.用G1账号进入「企业信息查看」
+    2.搜索G2所属企业
+    3.用G1会话请求该测试企业的详情
+    预期结果：
+    列表及接口均未返回G2企业数据
+  online_readonly: true
+  steps:
+    - check_agency_isolation

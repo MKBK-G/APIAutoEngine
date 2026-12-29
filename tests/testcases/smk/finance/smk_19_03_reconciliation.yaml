@@ -1,0 +1,72 @@
+case:
+  name: SMK-19-03 运营端_对账管理页面巡检
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备有数据的统计周期
+    操作步骤：
+    1.打开「对账管理」
+    2.选择有数据的时间范围并查询
+    3.切换筛选条件，检查页面和Network响应
+    预期结果：
+    页面正常加载，筛选结果与条件一致，无HTTP 500错误
+  online_readonly: true
+  setup:
+    - login_as:
+        role: ops_admin
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/vendor-reconciliation/overview
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          cloudVendor: TENCENT_CLOUD
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data.cloudVendor
+        expected: TENCENT_CLOUD
+    - extract:
+        name: overview
+        jsonpath: $.data
+    - send_post:
+        url: ${base_url}/admin-api/ops/vendor-reconciliation/models/summary
+        headers:
+          Authorization: Bearer ${token}
+        json: &id001
+          cloudVendor: ${overview.cloudVendor}
+          billMonth: ${overview.billMonth}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_gt:
+        path: $.data.modelCount
+        value: 0
+    - extract:
+        name: count
+        jsonpath: $.data.modelCount
+    - send_post:
+        url: ${base_url}/admin-api/ops/vendor-reconciliation/models
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+          cloudVendor: ${overview.cloudVendor}
+          billMonth: ${overview.billMonth}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.total
+        expected: ${count}
+    - assert_rows:
+        fields: *id001

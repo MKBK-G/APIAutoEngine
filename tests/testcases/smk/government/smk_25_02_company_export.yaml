@@ -1,0 +1,34 @@
+case:
+  name: SMK-25-02 政府端_导出企业名录
+  description: |-
+    前置条件：
+    1.机关管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<机关管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备本机关企业
+    操作步骤：
+    1.点击「企业信息查看」
+    2.按企业名称筛选，点击「导出名录」
+    3.打开文件核对企业信息
+    预期结果：
+    文件非空且可打开，企业数据与筛选范围一致
+  online_readonly: true
+  setup:
+    - login_as: {role: government_admin}
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/government/company/page
+        headers: {Authorization: "Bearer ${token}"}
+        params: {pageNum: 1, pageSize: 1}
+    - assert_status: 200
+    - assert_jsonpath: {path: $.code, expected: 200}
+    - extract: {name: company, jsonpath: "$.data[0]"}
+    - send_get:
+        headers: {Authorization: "Bearer ${token}"}
+        url: ${base_url}/admin-api/government/company/export
+        params: {keyword: "${company.companyName}"}
+    - assert_status: 200
+    - assert_download
+    - assert_export_company: {name: "${company.companyName}"}

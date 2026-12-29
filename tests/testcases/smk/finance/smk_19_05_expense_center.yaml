@@ -1,0 +1,82 @@
+case:
+  name: SMK-19-05 企业端_费用中心页面巡检
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备有数据的统计周期
+    操作步骤：
+    1.打开「费用中心」
+    2.选择有数据的时间范围并查询
+    3.切换筛选条件，检查页面和Network响应
+    预期结果：
+    页面正常加载，筛选结果与条件一致，无HTTP 500错误
+  online_readonly: true
+  setup:
+    - login_as:
+        role: company_admin
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/statistics
+        headers:
+          Authorization: Bearer ${token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_summary:
+        checks:
+          fields:
+            - pointsBalance
+            - cumulativeConsumptionPoints
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/page
+        headers:
+          Authorization: Bearer ${token}
+        params:
+          pageNum: 1
+          pageSize: 50
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_summary:
+        checks:
+          fields:
+            - rechargeRecordId
+            - status
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/consumption/page
+        headers:
+          Authorization: Bearer ${token}
+        params:
+          pageNum: 1
+          pageSize: 50
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_summary:
+        checks:
+          fields:
+            - callId
+            - pointsConsumption
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/bill/page
+        headers:
+          Authorization: Bearer ${token}
+        params:
+          pageNum: 1
+          pageSize: 50
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_summary:
+        checks:
+          fields:
+            - billMonth
+            - totalConsumption

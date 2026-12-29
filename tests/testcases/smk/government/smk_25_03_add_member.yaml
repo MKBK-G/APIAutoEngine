@@ -1,0 +1,53 @@
+case:
+  name: SMK-25-03 政府端_新增机关成员
+  description: |-
+    前置条件：
+    1.机关管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<机关管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备新成员信息
+    操作步骤：
+    1.进入「账号管理」
+    2.点击新增，填写成员信息并选择角色
+    3.保存后刷新列表
+    预期结果：
+    新增一条成员记录，机关归属及角色正确
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/government/account
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          governmentId: ${step1.body.governmentId}
+          agencyName: ${step1.body.agencyName}
+          primaryAccount: ${step1.body.primaryAccount}
+          name: ${step1.body.name}
+          loginPhone: ${step1.body.loginPhone}
+          email: ${step1.body.email}
+          permissionScope: ${step1.body.permissionScope}
+          status: ${step1.body.status}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/government/account/page
+        headers:
+          Authorization: Bearer ${step2.token}
+        params:
+          pageNum: ${step2.query.pageNum}
+          pageSize: ${step2.query.pageSize}
+          governmentId: ${step2.query.governmentId}
+          name: ${step2.query.name}
+          loginPhone: ${step2.query.loginPhone}
+          permissionScope: ${step2.query.permissionScope}
+          status: ${step2.query.status}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

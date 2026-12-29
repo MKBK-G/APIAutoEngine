@@ -1,0 +1,51 @@
+case:
+  name: SMK-01-02 运营端_统一登录与刷新
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.未登录，准备有效运营账号
+    操作步骤：
+    1.点击门户首页「登录」
+    2.输入账号：<运营测试账号>
+    3.输入密码：<对应测试密码>
+    4.点击「登录」
+    5.按 F5 刷新页面
+    预期结果：
+    进入运营后台，菜单与角色一致，刷新后会话保持
+  online_readonly: true
+  setup:
+    - login_as:
+        role: ops_admin
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/ops/account/page
+        headers:
+          Authorization: Bearer ${token}
+        params:
+          pageNum: 1
+          pageSize: 5
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_gt:
+        path: $.total
+        value: 0
+    - extract:
+        name: first_id
+        jsonpath: $.data[0].id
+    - send_get:
+        url: ${base_url}/admin-api/ops/account/page
+        headers:
+          Authorization: Bearer ${token}
+        params:
+          pageNum: 1
+          pageSize: 5
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data[0].id
+        expected: ${first_id}

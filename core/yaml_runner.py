@@ -24,8 +24,27 @@ def run_case(kw, case: Dict[str, Any]) -> None:
         # 延迟导入 logger，避免模块级循环依赖
         from core.logger import logger
         logger.info(f"=== 用例: {case_body['name']} ===")
-    steps = case_body.get("steps", [])
-    Engine(kw).run(steps)
+    engine = Engine(kw)
+    failure = None
+    try:
+        engine.run(case_body.get("setup", []))
+        engine.run(case_body.get("steps", []))
+    except BaseException as exc:
+        failure = exc
+        raise
+    finally:
+        errors = []
+        for step in case_body.get("teardown", []):
+            try:
+                engine.run([step])
+            except Exception as exc:
+                errors.append(exc)
+        if errors:
+            if failure is None:
+                raise errors[0]
+            from core.logger import logger
+            for error in errors:
+                logger.error("用例失败后清理也失败: %s", error)
 
 
 def discover_cases(case_dir: str) -> list:

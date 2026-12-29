@@ -1,0 +1,35 @@
+case:
+  name: SMK-25-01 政府端_企业信息只读详情
+  description: |-
+    前置条件：
+    1.机关管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<机关管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备本机关企业
+    操作步骤：
+    1.点击「企业信息查看」
+    2.搜索企业名称，点击「查看详情」
+    3.检查详情字段和操作入口
+    预期结果：
+    只读汇总无员工正文、个人明细和API Key，无新增、停用或充值操作
+  online_readonly: true
+  setup:
+    - login_as: {role: government_admin}
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/government/company/page
+        headers: {Authorization: "Bearer ${token}"}
+        params: {pageNum: 1, pageSize: 1}
+    - assert_status: 200
+    - assert_jsonpath: {path: $.code, expected: 200}
+    - extract: {name: company, jsonpath: "$.data[0]"}
+    - send_get:
+        headers: {Authorization: "Bearer ${token}"}
+        url: ${base_url}/admin-api/government/company/detail/${company.companyId}
+    - assert_status: 200
+    - assert_jsonpath: {path: $.code, expected: 200}
+    - assert_jsonpath: {path: $.data.id, expected: "${company.companyId}"}
+    - assert_jsonpath: {path: $.data.companyName, expected: "${company.companyName}"}
+    - assert_jsonpath: {path: $.data.governmentId, expected: "${company.governmentId}"}

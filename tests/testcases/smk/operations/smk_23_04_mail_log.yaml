@@ -1,0 +1,68 @@
+case:
+  name: SMK-23-04 运营端_邮件记录审计核对
+  description: |-
+    前置条件：
+    1.运营超级管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营超级管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已产生对应记录的测试账号
+    操作步骤：
+    1.打开「邮件记录」
+    2.按测试账号及操作时间筛选
+    3.查看对应记录与详情
+    预期结果：
+    记录与账号操作一致，未暴露明文密码或完整密钥
+  online_readonly: true
+  setup:
+    - login_as:
+        role: ops_admin
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/mail-record/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: mail
+        jsonpath: $.data[0]
+    - send_post:
+        url: ${base_url}/admin-api/ops/mail-record/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+          mailType: ${mail.mailType}
+          sendStatus: ${mail.sendStatus}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data[0].mailId
+        expected: ${mail.mailId}
+    - send_get:
+        url: ${base_url}/admin-api/ops/mail-record/${mail.mailId}
+        headers:
+          Authorization: Bearer ${token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data.mailNo
+        expected: ${mail.mailNo}
+    - assert_jsonpath:
+        path: $.data.sendTime
+        expected: ${mail.sendTime}
+    - assert_jsonpath:
+        path: $.data.contentMasked
+        expected: true

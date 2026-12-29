@@ -1,0 +1,34 @@
+case:
+  name: SMK-16-01 多端场景_企业充值申请与待核对状态
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备测试凭证，记录余额B0
+    2.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    操作步骤：
+    1.点击「费用中心」和「发起充值」
+    2.核对汇款备注中的企业名称或标识
+    3.输入100元及测试打款信息，上传测试凭证，提交申请
+    4.记录充值单号，查看企业余额
+    5.运营端进入「充值管理」查询该单
+    预期结果：
+    备注对应当前企业，生成唯一单号，两端均为待核对，余额仍为B0
+  setup:
+    - login_as: {role: ops_admin}
+    - login_as: {role: company_admin}
+    - ensure_balance: {minimum: 0}
+    - prepare_voucher
+  steps:
+    - create_pending_recharge:
+        amount: ${step1.body.rechargeAmount}
+        voucher: ${voucher_url}
+    - assert_balance_unchanged
+    - assert_pending_recharge

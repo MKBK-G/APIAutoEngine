@@ -11,8 +11,8 @@ case:
     - send_post:
         url: "${base_url}/admin-api/login"
         json:
-          username: "admin"
-          password: "j1YgZz0Fcc7Ftj4wnGzg39kVcZKp5iRZB8q7vGHpGk8qoRbON1HkAI+YvQwe6dmaXImugIxPzjooFoe8TFuAofn+DcmwDzOKnBaKC9A2YVixWKvHrwqYBdHR6Art0H0rmqu/OSA5kQF2NDQhxnEUwiIO3kZrVV0Dhglcg7xzzqEw/fFujSfh27UbAjjn9klBHeWX1ofGUogXzXLvDIEZke9ADb/CLJe1qA47Vxo+voGb0zKTsCbd3NVKU/cIrcXiLYWmz7kzrOTMIaSh5GkV3XzUwefGe4PEmjqAh+tyDzNdwVM31RMUbiTe1tK2PF3BA0odvREV9RA7X8nbzSHhaA=="
+          username: "${admin_username}"
+          password: "${admin_password}"
           # 图形/短信验证码，测试环境传空串即可
           code: ""
     # 断言 HTTP 状态码为 200
@@ -29,5 +29,4 @@ case:
     - extract:
         name: token
         jsonpath: "$.token"
-    # 打印最终 token，便于排查（日志中会出现明文 token）
-    - log: "登录成功，token = ${token}"
+    - log: "管理员登录成功"

@@ -1,0 +1,15 @@
+case:
+  name: SMK-28-02 多端场景_三端页面健康检查
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备三端有效测试账号和浏览器开发者工具
+    操作步骤：
+    1.打开F12的Console与Network
+    2.分别登录三端，打开本轮冒烟涉及的已上线页面
+    3.逐页检查页面、控制台异常和接口状态
+    预期结果：
+    无白屏、未捕获JS异常或HTTP 500错误
+  steps:
+    - manual_review: 多端场景_三端页面健康检查，需浏览器或补充接口契约

@@ -1,0 +1,44 @@
+case:
+  name: SMK-25-08 政府端_唯一机关管理员删除保护
+  description: |-
+    前置条件：
+    1.机关管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<机关管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    测试机关只有一名正常管理员
+    操作步骤：
+    1.进入「账号管理」，定位唯一管理员
+    2.尝试删除，检查页面提示
+    3.在授权测试环境核对对应接口的保护结果
+    4.刷新账号列表
+    预期结果：
+    前后端均拒绝操作，唯一管理员保持正常权限
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/government/account/delete/${step1.id}
+        headers:
+          Authorization: Bearer ${step1.token}
+    - assert_status: ${step1.status}
+    - assert_rejection:
+        code: ${step1.error_code}
+    - send_get:
+        url: ${base_url}/admin-api/government/account/page
+        headers:
+          Authorization: Bearer ${step2.token}
+        params:
+          pageNum: ${step2.query.pageNum}
+          pageSize: ${step2.query.pageSize}
+          governmentId: ${step2.query.governmentId}
+          name: ${step2.query.name}
+          loginPhone: ${step2.query.loginPhone}
+          permissionScope: ${step2.query.permissionScope}
+          status: ${step2.query.status}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

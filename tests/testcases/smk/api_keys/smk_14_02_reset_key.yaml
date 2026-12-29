@@ -1,0 +1,36 @@
+case:
+  name: SMK-14-02 企业端_API Key重置与本人状态同步
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已开通Key的员工
+    操作步骤：
+    1.进入「API管理」，定位员工并点击「重置」确认
+    2.核对Key列表和有效数量
+    3.员工刷新「我的 API」查看本人状态
+    预期结果：
+    列表和本人状态同步，新Key生效，原Key失效
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/open-api-key/reset/${step1.id}
+        headers:
+          Authorization: Bearer ${step1.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/my-api/key
+        headers:
+          Authorization: Bearer ${step2.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

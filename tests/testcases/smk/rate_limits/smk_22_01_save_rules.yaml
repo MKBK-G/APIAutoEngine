@@ -1,0 +1,118 @@
+case:
+  name: SMK-22-01 运营端_限流规则保存
+  description: |-
+    前置条件：
+    1.运营超级管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营超级管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备可恢复的测试规则
+    操作步骤：
+    1.点击「模型调用限流」
+    2.依次切换模型限流、企业限流、节点并发保护，检查筛选与分页
+    3.记录原值，编辑测试规则并保存
+    4.刷新核对后恢复原值
+    预期结果：
+    三个页签正常加载，保存后刷新仍生效，原值恢复成功
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/model-rate-limit/page
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          pageNum: ${step1.body.pageNum}
+          pageSize: ${step1.body.pageSize}
+          cloudVendor: ${step1.body.cloudVendor}
+          vendorModelCode: ${step1.body.vendorModelCode}
+          capability: ${step1.body.capability}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step1.path}
+        expected: ${step1.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/company-limit/page
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          pageNum: ${step2.body.pageNum}
+          pageSize: ${step2.body.pageSize}
+          companyId: ${step2.body.companyId}
+          companyName: ${step2.body.companyName}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/model-rate-limit/edit
+        headers:
+          Authorization: Bearer ${step3.token}
+        json:
+          cloudVendor: ${step3.body.cloudVendor}
+          vendorModelCode: ${step3.body.vendorModelCode}
+          capability: ${step3.body.capability}
+          platformRequestLimit: ${step3.body.platformRequestLimit}
+          platformRequestWindowSeconds: ${step3.body.platformRequestWindowSeconds}
+          platformTokenLimit: ${step3.body.platformTokenLimit}
+          platformTokenWindowSeconds: ${step3.body.platformTokenWindowSeconds}
+          platformImageLimit: ${step3.body.platformImageLimit}
+          platformImageWindowSeconds: ${step3.body.platformImageWindowSeconds}
+          platformMaxConcurrency: ${step3.body.platformMaxConcurrency}
+          companyDefaultRequestLimit: ${step3.body.companyDefaultRequestLimit}
+          companyDefaultRequestWindowSeconds: ${step3.body.companyDefaultRequestWindowSeconds}
+          companyDefaultTokenLimit: ${step3.body.companyDefaultTokenLimit}
+          companyDefaultTokenWindowSeconds: ${step3.body.companyDefaultTokenWindowSeconds}
+          companyDefaultImageLimit: ${step3.body.companyDefaultImageLimit}
+          companyDefaultImageWindowSeconds: ${step3.body.companyDefaultImageWindowSeconds}
+          companyDefaultMaxConcurrency: ${step3.body.companyDefaultMaxConcurrency}
+          remark: ${step3.body.remark}
+          id: ${step3.body.id}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/ops/model-rate-limit/${step4.id}
+        headers:
+          Authorization: Bearer ${step4.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step4.path}
+        expected: ${step4.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/model-rate-limit/edit
+        headers:
+          Authorization: Bearer ${step5.token}
+        json:
+          cloudVendor: ${step5.body.cloudVendor}
+          vendorModelCode: ${step5.body.vendorModelCode}
+          capability: ${step5.body.capability}
+          platformRequestLimit: ${step5.body.platformRequestLimit}
+          platformRequestWindowSeconds: ${step5.body.platformRequestWindowSeconds}
+          platformTokenLimit: ${step5.body.platformTokenLimit}
+          platformTokenWindowSeconds: ${step5.body.platformTokenWindowSeconds}
+          platformImageLimit: ${step5.body.platformImageLimit}
+          platformImageWindowSeconds: ${step5.body.platformImageWindowSeconds}
+          platformMaxConcurrency: ${step5.body.platformMaxConcurrency}
+          companyDefaultRequestLimit: ${step5.body.companyDefaultRequestLimit}
+          companyDefaultRequestWindowSeconds: ${step5.body.companyDefaultRequestWindowSeconds}
+          companyDefaultTokenLimit: ${step5.body.companyDefaultTokenLimit}
+          companyDefaultTokenWindowSeconds: ${step5.body.companyDefaultTokenWindowSeconds}
+          companyDefaultImageLimit: ${step5.body.companyDefaultImageLimit}
+          companyDefaultImageWindowSeconds: ${step5.body.companyDefaultImageWindowSeconds}
+          companyDefaultMaxConcurrency: ${step5.body.companyDefaultMaxConcurrency}
+          remark: ${step5.body.remark}
+          id: ${step5.body.id}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200

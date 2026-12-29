@@ -1,0 +1,39 @@
+case:
+  name: SMK-14-03 企业端_API Key停用与本人状态同步
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已开通Key的员工
+    操作步骤：
+    1.进入「API管理」，定位员工并点击「停用」确认
+    2.核对Key列表和有效数量
+    3.员工刷新「我的 API」查看本人状态
+    预期结果：
+    列表和本人状态同步，Key停用，有效数量相应减少
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/open-api-key/status
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          id: ${step1.body.id}
+          status: ${step1.body.status}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/my-api/key
+        headers:
+          Authorization: Bearer ${step2.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

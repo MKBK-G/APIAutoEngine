@@ -1,0 +1,23 @@
+case:
+  name: SMK-24-01 政府端_大盘时间范围切换
+  description: |-
+    前置条件：
+    1.机关管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<机关管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已完成日级汇总的企业数据
+    操作步骤：
+    1.点击「数据大盘」
+    2.依次选择「本月」「近3月」「近12月」
+    3.逐次查看标题时间、核心指标、趋势图和企业排行
+    预期结果：
+    页面及接口正常，标题和指标同步切换，数据对应所选期间
+  online_readonly: true
+  setup:
+    - login_as: {role: government_admin}
+  steps:
+    - check_dashboard: {months: 1}
+    - check_dashboard: {months: 3}
+    - check_dashboard: {months: 12}

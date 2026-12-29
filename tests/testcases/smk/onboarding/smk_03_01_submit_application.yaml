@@ -1,0 +1,69 @@
+case:
+  name: SMK-03-01 多端场景_企业自主申请与运营待审
+  description: |-
+    前置条件：
+    1.准备未入驻企业资料、营业执照、联系人和可接收验证码的手机号
+    2.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    操作步骤：
+    1.在未登录的门户点击「申请入驻」
+    2.输入企业名称、18位信用代码，选择行业和省市区，详细地址留空
+    3.点击「上传」选择营业执照，按当前版本完成安全验证
+    4.点击「下一步」，填写联系人、手机号、短信验证码和邮箱
+    5.勾选用户协议及免责声明，点击「提交申请」
+    6.复制申请编号，在运营端「企业管理」的「入驻审核」中查询
+    预期结果：
+    执照上传成功，申请编号可复制，运营端显示对应待审申请
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/potral/home/company
+        json:
+          vendorKeyConfigs: ${step1.body.vendorKeyConfigs}
+          governmentId: ${step1.body.governmentId}
+          companyName: ${step1.body.companyName}
+          unifiedSocialCreditCode: ${step1.body.unifiedSocialCreditCode}
+          businessLicense: ${step1.body.businessLicense}
+          registeredProvince: ${step1.body.registeredProvince}
+          registeredCity: ${step1.body.registeredCity}
+          contactName: ${step1.body.contactName}
+          contactPosition: ${step1.body.contactPosition}
+          contactPhone: ${step1.body.contactPhone}
+          smsCode: ${step1.body.smsCode}
+          contactEmail: ${step1.body.contactEmail}
+          districtCounty: ${step1.body.districtCounty}
+          industry: ${step1.body.industry}
+          staffSize: ${step1.body.staffSize}
+          officeAddress: ${step1.body.officeAddress}
+          companyProfile: ${step1.body.companyProfile}
+          usageScenarios: ${step1.body.usageScenarios}
+          expectedUserCount: ${step1.body.expectedUserCount}
+          supplementDescription: ${step1.body.supplementDescription}
+          inviteCode: ${step1.body.inviteCode}
+          keyMode: ${step1.body.keyMode}
+          entryMode: ${step1.body.entryMode}
+          entryTime: ${step1.body.entryTime}
+          remark: ${step1.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/ops/companyEntryApply/page
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          pageNum: ${step2.body.pageNum}
+          pageSize: ${step2.body.pageSize}
+          companyName: ${step2.body.companyName}
+          auditStatus: ${step2.body.auditStatus}
+          notificationStatus: ${step2.body.notificationStatus}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

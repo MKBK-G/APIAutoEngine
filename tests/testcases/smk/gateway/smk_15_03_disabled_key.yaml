@@ -1,0 +1,15 @@
+case:
+  name: SMK-15-03 企业端_已停用Key调用拦截
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备已停用的Key及原授权模型
+    操作步骤：
+    1.记录余额
+    2.使用已停用Key调用原授权模型
+    3.检查响应和扣费明细
+    预期结果：
+    网关拒绝请求，未扣费
+  steps:
+    - manual_review: 企业端_已停用Key调用拦截，需浏览器或补充接口契约

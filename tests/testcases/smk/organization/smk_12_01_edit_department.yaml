@@ -1,0 +1,58 @@
+case:
+  name: SMK-12-01 企业端_新建与编辑部门
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备可设为主管的员工
+    操作步骤：
+    1.点击「部门管理」和「新建部门」
+    2.输入部门名称并保存
+    3.编辑部门名称，设置主管并保存
+    4.刷新页面查看部门详情
+    预期结果：
+    部门新增、改名及主管设置均已保存
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/dept/add
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          parentDeptId: ${step1.body.parentDeptId}
+          deptName: ${step1.body.deptName}
+          leader: ${step1.body.leader}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/dept/edit
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          deptId: ${step2.body.deptId}
+          parentDeptId: ${step2.body.parentDeptId}
+          deptName: ${step2.body.deptName}
+          leader: ${step2.body.leader}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/dept/list
+        headers:
+          Authorization: Bearer ${step3.token}
+        json:
+          parentDeptId: ${step3.body.parentDeptId}
+          status: ${step3.body.status}
+          keyword: ${step3.body.keyword}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}

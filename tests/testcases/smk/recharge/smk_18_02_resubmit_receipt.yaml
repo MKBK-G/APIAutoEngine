@@ -1,0 +1,59 @@
+case:
+  name: SMK-18-02 多端场景_充值驳回后原单重提
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    2.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    3.准备待核对充值单，记录原单号和余额
+    操作步骤：
+    1.运营端打开「充值管理」，点击「驳回」，填写原因并确认
+    2.企业端打开「费用中心」，查看驳回原因，点击「重新上传」
+    3.修改凭证和金额，重新提交
+    4.运营端查看两轮记录，核对最新凭证并确认到账
+    5.企业端核对余额
+    预期结果：
+    原单号保留，新增提交轮次，仅按最终确认金额入账一次
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/rechargeRecord/check
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          id: ${step1.body.id}
+          status: ${step1.body.status}
+          remark: ${step1.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/reuploadVoucher
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          id: ${step2.body.id}
+          transferVoucher: ${step2.body.transferVoucher}
+          rechargeAmount: ${step2.body.rechargeAmount}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/ops/rechargeRecord/listPending
+        headers:
+          Authorization: Bearer ${step3.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}

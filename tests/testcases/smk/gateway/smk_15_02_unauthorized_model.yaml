@@ -1,0 +1,15 @@
+case:
+  name: SMK-15-02 企业端_未授权模型调用拦截
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备有效Key及一个未授权模型
+    操作步骤：
+    1.记录余额
+    2.使用该Key向网关请求未授权模型
+    3.检查响应和扣费明细
+    预期结果：
+    网关拒绝请求，未扣费
+  steps:
+    - manual_review: 企业端_未授权模型调用拦截，需浏览器或补充接口契约

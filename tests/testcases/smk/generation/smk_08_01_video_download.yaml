@@ -1,0 +1,67 @@
+case:
+  name: SMK-08-01 企业端_视频生成与下载
+  description: |-
+    前置条件：
+    1.员工登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<员工测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    余额充足，视频模型已授权
+    操作步骤：
+    1.点击「AI视频生成」
+    2.选择模型，输入提示词，选择支持的时长和分辨率
+    3.点击「生成」，记录任务ID，按 F5 刷新
+    4.进入「视频生成记录」，等待任务完成
+    5.播放视频，点击「下载视频」
+    预期结果：
+    同一任务受理并完成，刷新后未重复创建，视频非空且可播放下载
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/gen/video/submit
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          userId: ${step1.body.userId}
+          modelId: ${step1.body.modelId}
+          prompt: ${step1.body.prompt}
+          duration: ${step1.body.duration}
+          resolution: ${step1.body.resolution}
+          aspectRatio: ${step1.body.aspectRatio}
+          contents: ${step1.body.contents}
+          extra: ${step1.body.extra}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/gen/video/query
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          userId: ${step2.body.userId}
+          recordNo: ${step2.body.recordNo}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/record/video/page
+        headers:
+          Authorization: Bearer ${step3.token}
+        json:
+          pageNum: ${step3.body.pageNum}
+          pageSize: ${step3.body.pageSize}
+          status: ${step3.body.status}
+          startTime: ${step3.body.startTime}
+          endTime: ${step3.body.endTime}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}

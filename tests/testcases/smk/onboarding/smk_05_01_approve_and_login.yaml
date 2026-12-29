@@ -1,0 +1,55 @@
+case:
+  name: SMK-05-01 多端场景_入驻审核通过与管理员首次登录
+  description: |-
+    前置条件：
+    1.准备待审申请和可用开通邮箱
+    2.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    操作步骤：
+    1.点击「企业管理」里的「入驻审核」
+    2.打开对应申请，核对资料和执照
+    3.按页面要求选择Key方式，若提供机关选择则指定归属机关
+    4.点击「通过审核」，在企业列表确认状态及归属
+    5.按开通邮件指引登录企业工作台
+    预期结果：
+    企业只建档一次，状态正常，归属与实际分配一致，管理员可登录，资料与申请一致
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/companyEntryApply/audit
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          id: ${step1.body.id}
+          passed: ${step1.body.passed}
+          remark: ${step1.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/portal/home/company/progress
+        params:
+          keyword: ${step2.query.keyword}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}
+    - send_post:
+        url: ${base_url}/admin-api/login
+        json:
+          username: ${step3.username}
+          password: ${step3.password}
+          code: ${step3.code}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: token
+        jsonpath: $.token

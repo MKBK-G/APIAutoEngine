@@ -1,0 +1,34 @@
+case:
+  name: SMK-11-03 企业端_员工停用及启用
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备可正常登录的测试员工
+    操作步骤：
+    1.在「成员管理」找到员工，点击「停用」并确认
+    2.在独立窗口尝试员工登录
+    3.管理员点击「启用」，再次登录
+    预期结果：
+    停用后禁止登录，启用后恢复原角色和配置
+  setup:
+    - verify_employee_login_success: {}
+    - login_as: {role: company_admin}
+    - save_employee_status:
+        employee_id: ${employee_id}
+  steps:
+    - set_employee_status:
+        employee_id: ${employee_id}
+        status: DISABLED
+    - verify_employee_login_rejected:
+        status: ${step2.status}
+        error_code: ${step2.error_code}
+    - set_employee_status:
+        employee_id: ${employee_id}
+        status: NORMAL
+    - verify_employee_login_success: {}
+  teardown:
+    - restore_employee_status

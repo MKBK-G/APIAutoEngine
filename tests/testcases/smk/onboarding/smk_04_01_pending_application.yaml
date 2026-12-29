@@ -1,0 +1,69 @@
+case:
+  name: SMK-04-01 企业端_查询审核中申请
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备审核中的申请编号或登记手机号
+    操作步骤：
+    1.点击门户「查询申请进度」
+    2.输入申请编号或登记手机号，点击查询
+    预期结果：
+    企业名称、申请编号、审核中状态和时间线正确
+  online_readonly: true
+  setup:
+    - login_as:
+        role: ops_admin
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/companyEntryApply/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+          auditStatus: PENDING_REVIEW
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: pending
+        jsonpath: $.data[0]
+    - send_get:
+        url: ${base_url}/admin-api/portal/home/company/progress
+        params:
+          keyword: ${pending.contactPhone}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data.auditStatus
+        expected: PENDING_REVIEW
+    - assert_jsonpath:
+        path: $.data.companyName
+        expected: ${pending.companyName}
+    - extract:
+        name: application
+        jsonpath: $.data
+    - send_get:
+        url: ${base_url}/admin-api/portal/home/company/progress
+        params:
+          keyword: ${application.applicationNo}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data.auditStatus
+        expected: PENDING_REVIEW
+    - assert_jsonpath:
+        path: $.data.applicationNo
+        expected: ${application.applicationNo}
+    - assert_jsonpath:
+        path: $.data.companyName
+        expected: ${pending.companyName}
+    - assert_jsonpath:
+        path: $.data.submitApplicationTime
+        expected: ${application.submitApplicationTime}

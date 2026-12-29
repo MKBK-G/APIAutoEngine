@@ -1,0 +1,23 @@
+case:
+  name: SMK-27-06 政府端_政府非管理员访问账号管理权限校验
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备无该权限的政府非管理员独立会话及对应测试页面和查询接口
+    操作步骤：
+    1.使用该角色登录
+    2.访问「账号管理」页面地址
+    3.用该角色会话请求对应后端查询接口
+    4.检查响应码与数据
+    预期结果：
+    页面入口受控，接口返回403或无权限业务码，不返回业务数据
+  online_readonly: true
+  setup:
+    - verify_linked_employee
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/government/account/page
+        headers: {Authorization: "Bearer ${token}"}
+        params: {pageNum: 1, pageSize: 5}
+    - assert_access_denied: 403

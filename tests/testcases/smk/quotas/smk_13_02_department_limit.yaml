@@ -1,0 +1,70 @@
+case:
+  name: SMK-13-02 企业端_部门月额度拦截与解除
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备员工和已授权模型，企业余额充足，另一层额度不限
+    操作步骤：
+    1.记录可用积分和员工本月已用量
+    2.进入「额度管理」，将部门额度设为已用量加1积分并保存
+    3.员工选择预估超过1积分的请求，点击「生成」
+    4.检查拦截提示及余额
+    5.管理员改为「不限」，员工重试
+    预期结果：
+    保存额度不占积分，首次请求因部门额度不足被拦截且未扣费，解除后可调用
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/quota/dept/adjust
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          deptId: ${step1.body.deptId}
+          assignedPointsQuota: ${step1.body.assignedPointsQuota}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/gen/image/generate
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          userId: ${step2.body.userId}
+          modelId: ${step2.body.modelId}
+          prompt: ${step2.body.prompt}
+          images: ${step2.body.images}
+          n: ${step2.body.n}
+          size: ${step2.body.size}
+          quality: ${step2.body.quality}
+          outputFormat: ${step2.body.outputFormat}
+          background: ${step2.body.background}
+          extra: ${step2.body.extra}
+    - assert_status: ${step2.status}
+    - assert_rejection:
+        code: ${step2.error_code}
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/quota/statistics
+        headers:
+          Authorization: Bearer ${step3.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/quota/dept/adjust
+        headers:
+          Authorization: Bearer ${step4.token}
+        json:
+          deptId: ${step4.body.deptId}
+          assignedPointsQuota: ${step4.body.assignedPointsQuota}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200

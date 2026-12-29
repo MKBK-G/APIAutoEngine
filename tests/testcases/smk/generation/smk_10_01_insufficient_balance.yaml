@@ -1,0 +1,73 @@
+case:
+  name: SMK-10-01 企业端_余额不足拦截
+  description: |-
+    前置条件：
+    1.员工登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<员工测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    个人和部门额度充足，企业余额低于预估积分
+    操作步骤：
+    1.进入「AI图片生成」
+    2.选择授权模型并填写合法参数
+    3.点击「生成」，查看调用记录及余额
+    预期结果：
+    提示企业余额不足，未创建收费任务，未扣费
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/gen/image/generate
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          userId: ${step1.body.userId}
+          modelId: ${step1.body.modelId}
+          prompt: ${step1.body.prompt}
+          images: ${step1.body.images}
+          n: ${step1.body.n}
+          size: ${step1.body.size}
+          quality: ${step1.body.quality}
+          outputFormat: ${step1.body.outputFormat}
+          background: ${step1.body.background}
+          extra: ${step1.body.extra}
+    - assert_status: ${step1.status}
+    - assert_rejection:
+        code: ${step1.error_code}
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/record/image/page
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          pageNum: ${step2.body.pageNum}
+          pageSize: ${step2.body.pageSize}
+          status: ${step2.body.status}
+          startTime: ${step2.body.startTime}
+          endTime: ${step2.body.endTime}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/costCenter/recharge/consumption/page
+        headers:
+          Authorization: Bearer ${step3.token}
+        params:
+          pageNum: ${step3.query.pageNum}
+          pageSize: ${step3.query.pageSize}
+          companyId: ${step3.query.companyId}
+          memberName: ${step3.query.memberName}
+          modelType: ${step3.query.modelType}
+          deptId: ${step3.query.deptId}
+          capability: ${step3.query.capability}
+          beginTime: ${step3.query.beginTime}
+          endTime: ${step3.query.endTime}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}

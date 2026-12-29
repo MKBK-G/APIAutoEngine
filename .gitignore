@@ -4,3 +4,9 @@ __pycache__/
 .idea/
 .vscode/
 *.log
+config/accounts.local.yaml
+
+config/resources.local.yaml
+config/business_license.png
+testdata/*.png
+testdata/recharge.jpg

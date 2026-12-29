@@ -1,0 +1,52 @@
+case:
+  name: SMK-04-02 企业端_驳回申请重新提交
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备已驳回的申请及修正资料
+    操作步骤：
+    1.点击「查询申请进度」，输入已驳回申请编号
+    2.核对驳回原因，点击「重新申请」
+    3.修正资料后提交，再查询进度
+    预期结果：
+    显示驳回原因，重提后回到待审核状态，企业未重复建档
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/potral/home/company/reapply
+        json:
+          applicationNo: ${step1.body.applicationNo}
+          governmentId: ${step1.body.governmentId}
+          companyName: ${step1.body.companyName}
+          unifiedSocialCreditCode: ${step1.body.unifiedSocialCreditCode}
+          businessLicense: ${step1.body.businessLicense}
+          registeredProvince: ${step1.body.registeredProvince}
+          registeredCity: ${step1.body.registeredCity}
+          contactName: ${step1.body.contactName}
+          contactPosition: ${step1.body.contactPosition}
+          contactPhone: ${step1.body.contactPhone}
+          contactEmail: ${step1.body.contactEmail}
+          districtCounty: ${step1.body.districtCounty}
+          industry: ${step1.body.industry}
+          staffSize: ${step1.body.staffSize}
+          officeAddress: ${step1.body.officeAddress}
+          companyProfile: ${step1.body.companyProfile}
+          usageScenarios: ${step1.body.usageScenarios}
+          expectedUserCount: ${step1.body.expectedUserCount}
+          supplementDescription: ${step1.body.supplementDescription}
+          remark: ${step1.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/portal/home/company/progress
+        params:
+          keyword: ${step2.query.keyword}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}

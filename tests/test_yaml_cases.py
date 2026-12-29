@@ -18,5 +18,7 @@ CASE_FILES = discover_cases(CASE_DIR)
 )
 def test_yaml_case(kw, case_file):
     # 读取 YAML -> 交由 Engine 按 steps 顺序执行，断言失败即抛出异常导致用例失败
+    if os.getenv("TEC_READONLY") == "1" and os.path.basename(case_file) != "login.yaml":
+        pytest.skip("只读运行排除模型消费及入驻审批")
     case = load_case(case_file)
     run_case(kw, case)

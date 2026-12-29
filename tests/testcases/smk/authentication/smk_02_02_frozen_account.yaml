@@ -1,0 +1,23 @@
+case:
+  name: SMK-02-02 多端场景_停用或冻结账号登录拦截
+  description: |-
+    前置条件：
+    1.打开测试环境
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    2.准备已停用或冻结的测试账号
+    操作步骤：
+    1.点击「登录」
+    2.输入该账号和正确密码
+    3.点击「登录」
+    预期结果：
+    提示账号不可用，未建立登录会话
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/login
+        json:
+          username: ${step1.username}
+          password: ${step1.password}
+          code: ${step1.code}
+    - assert_status: ${step1.status}
+    - assert_rejection:
+        code: ${step1.error_code}

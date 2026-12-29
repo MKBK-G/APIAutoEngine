@@ -1,0 +1,19 @@
+case:
+  name: SMK-26-03 企业端_退出后旧会话失效
+  description: |-
+    前置条件：
+    1.企业端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备当前账号可访问的查询接口
+    操作步骤：
+    1.确认登录时查询成功
+    2.点击「退出登录」
+    3.在授权测试客户端使用该次会话的旧凭据重试同一查询
+    预期结果：
+    旧会话失效，业务数据无法读取
+  online_change: true
+  steps:
+    - check_logout: {role: company_admin}

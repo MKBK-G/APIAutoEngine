@@ -1,0 +1,67 @@
+case:
+  name: SMK-20-03 多端场景_企业停用与恢复
+  description: |-
+    前置条件：
+    1.运营超级管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营超级管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    2.企业端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    3.准备独立测试企业，记录余额
+    操作步骤：
+    1.运营端进入「企业管理」的「企业列表」，点击「停用」并确认
+    2.员工在原会话发起新任务，再用独立窗口尝试登录
+    3.运营端点击「启用」
+    4.员工重新登录并核对余额
+    预期结果：
+    停用后新任务和登录被拦截，启用后恢复使用，原余额保留
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/company/status
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          id: ${step1.body.id}
+          passed: ${step1.body.passed}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/login
+        json:
+          username: ${step2.username}
+          password: ${step2.password}
+          code: ${step2.code}
+    - assert_status: ${step2.status}
+    - assert_rejection:
+        code: ${step2.error_code}
+    - send_post:
+        url: ${base_url}/admin-api/ops/company/status
+        headers:
+          Authorization: Bearer ${step3.token}
+        json:
+          id: ${step3.body.id}
+          passed: ${step3.body.passed}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/login
+        json:
+          username: ${step4.username}
+          password: ${step4.password}
+          code: ${step4.code}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: token
+        jsonpath: $.token

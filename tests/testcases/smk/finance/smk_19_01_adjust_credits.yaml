@@ -1,0 +1,25 @@
+﻿case:
+  name: SMK-19-01 多端场景_积分调增与恢复
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    2.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    3.准备无其他交易的测试企业，记录余额B0
+    操作步骤：
+    1.运营端点击「积分调整」，选择测试企业
+    2.按表单完成四项必填信息，调增10积分
+    3.核对调整记录和企业余额
+    4.冲正或调减10积分，核对恢复后的余额
+    预期结果：
+    调整记录可追溯，余额先增加10积分，再恢复至B0
+  online_change: true
+  steps:
+    - check_points_roundtrip

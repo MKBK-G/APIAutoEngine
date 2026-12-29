@@ -12,6 +12,24 @@ class RequestKeywords:
         json = self.ctx.resolve(json)
         data = self.ctx.resolve(data)
 
+        from urllib.parse import urlsplit
+        path = urlsplit(url).path
+        if method.upper() == "POST" and path.rstrip("/").endswith((
+                "/enterprise/chat/completions", "/enterprise/gen/image/generate",
+                "/enterprise/gen/video/submit", "/v1/chat/completions")):
+            if getattr(self, "_generation_calls", 0) >= 3:
+                raise AssertionError("单条用例最多生成三次")
+            self._generation_calls = getattr(self, "_generation_calls", 0) + 1
+            kwargs["allow_redirects"] = False
+        if path.rstrip("/").endswith("/admin-api/ops/model/edit"):
+            raise ValueError("已禁止模型调价")
+        reserved = self.ctx.get_var("verification_mobile")
+        if reserved and str(reserved) in str((url, params, json, data, kwargs)):
+            if not (method.upper() == "POST" and url == "/admin-api/portal/home/company/verify-code"
+                    and isinstance(json, dict) and json.get("mobile") == reserved
+                    and self.client.base_url == "https://tec.vlanddigital.com/model-hub-api"):
+                raise ValueError("入驻短信专用号码禁止用于此接口")
+            kwargs["allow_redirects"] = False
         logger.info(f"--> {method.upper()} {url}")
         # kwargs 原样透传给底层 requests，支持单次请求覆盖 timeout、stream 等参数
         resp = self.client.request(

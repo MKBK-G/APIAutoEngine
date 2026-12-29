@@ -1,0 +1,53 @@
+case:
+  name: SMK-21-02 多端场景_模型管理下架与恢复
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已上架的专用测试模型及企业A和B的账号
+    操作步骤：
+    1.记录模型编码，确认企业A能正常调用
+    2.运营端进入「模型管理」，下架同一模型
+    3.企业A刷新模型广场及生成页，尝试新调用
+    4.运营端恢复上架，企业A重试
+    预期结果：
+    下架后新调用被拦截，在途任务正常处理，恢复后可用
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/status
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          id: ${step1.body.id}
+          status: ${step1.body.status}
+          remark: ${step1.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/chat/models
+        headers:
+          Authorization: Bearer ${step2.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step2.path}
+        expected: ${step2.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/status
+        headers:
+          Authorization: Bearer ${step3.token}
+        json:
+          id: ${step3.body.id}
+          status: ${step3.body.status}
+          remark: ${step3.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200

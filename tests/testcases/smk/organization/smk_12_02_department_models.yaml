@@ -1,0 +1,62 @@
+case:
+  name: SMK-12-02 企业端_部门模型授权撤销与恢复
+  description: |-
+    前置条件：
+    1.企业管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<企业管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备部门员工和已授权模型
+    操作步骤：
+    1.进入「模型范围控制」
+    2.在对应部门点击「配置模型」，取消勾选一个模型并保存
+    3.员工刷新模型广场和生成页面，尝试选择该模型
+    4.管理员恢复勾选并保存，员工再次刷新
+    预期结果：
+    撤销后模型不可选用，恢复授权后可正常选择
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/model-scope/dept/list
+        headers:
+          Authorization: Bearer ${step1.token}
+        json:
+          cloudVendor: ${step1.body.cloudVendor}
+          capability: ${step1.body.capability}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/model-scope/dept/config
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          deptId: ${step2.body.deptId}
+          modelIds: ${step2.body.modelIds}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/enterprise/chat/models
+        headers:
+          Authorization: Bearer ${step3.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}
+    - send_post:
+        url: ${base_url}/admin-api/enterprise/model-scope/dept/config
+        headers:
+          Authorization: Bearer ${step4.token}
+        json:
+          deptId: ${step4.body.deptId}
+          modelIds: ${step4.body.modelIds}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200

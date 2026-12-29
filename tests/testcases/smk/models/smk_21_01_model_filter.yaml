@@ -1,0 +1,89 @@
+case:
+  name: SMK-21-01 运营端_模型管理列表筛选与分页
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已上架的专用测试模型及企业A和B的账号
+    操作步骤：
+    1.进入「模型管理」
+    2.按模型名称和状态筛选
+    3.清空筛选后切换分页
+    预期结果：
+    列表加载正常，筛选与分页结果正确
+  online_readonly: true
+  setup:
+    - login_as:
+        role: ops_admin
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+          modelType: NORMAL
+          status: LISTED
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: sample
+        jsonpath: $.data[0]
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 5
+          modelType: NORMAL
+          modelName: ${sample.modelName}
+          status: LISTED
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_rows:
+        fields:
+          status: LISTED
+          modelType: NORMAL
+        contains_id: ${sample.id}
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 2
+          modelType: NORMAL
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - extract:
+        name: next_id
+        jsonpath: $.data[1].id
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 2
+          pageSize: 1
+          modelType: NORMAL
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: $.data[0].id
+        expected: ${next_id}
+    - assert_jsonpath:
+        path: $.data[0].modelType
+        expected: NORMAL

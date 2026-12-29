@@ -1,0 +1,96 @@
+case:
+  name: SMK-21-04 运营端_模型管理调价留痕
+  description: |-
+    前置条件：
+    1.运营端登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<运营端测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已上架的专用测试模型及企业A和B的账号
+    操作步骤：
+    1.进入「模型管理」，记录现价和调价记录
+    2.调整测试模型售价并保存
+    3.查看调价记录和生效时间
+    4.恢复原售价
+    预期结果：
+    调价记录包含变更前后价格和生效时间，历史记录保留
+  steps:
+    - send_get:
+        url: ${base_url}/admin-api/ops/model/${step1.id}
+        headers:
+          Authorization: Bearer ${step1.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step1.path}
+        expected: ${step1.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/edit
+        headers:
+          Authorization: Bearer ${step2.token}
+        json:
+          companyWhitelist: ${step2.body.companyWhitelist}
+          id: ${step2.body.id}
+          modelName: ${step2.body.modelName}
+          modelIcon: ${step2.body.modelIcon}
+          status: ${step2.body.status}
+          billingMode: ${step2.body.billingMode}
+          billingUnit: ${step2.body.billingUnit}
+          description: ${step2.body.description}
+          modelType: ${step2.body.modelType}
+          effectiveDate: ${step2.body.effectiveDate}
+          pointsWarningValue: ${step2.body.pointsWarningValue}
+          estimatedCost: ${step2.body.estimatedCost}
+          systemPrice: ${step2.body.systemPrice}
+          reconModelCode: ${step2.body.reconModelCode}
+          billingConfig: ${step2.body.billingConfig}
+          minimumBillingConfig: ${step2.body.minimumBillingConfig}
+          effectiveTime: ${step2.body.effectiveTime}
+          influenceScope: ${step2.body.influenceScope}
+          remark: ${step2.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - send_get:
+        url: ${base_url}/admin-api/ops/model/price-adjust-records/${step3.id}
+        headers:
+          Authorization: Bearer ${step3.token}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_jsonpath:
+        path: ${step3.path}
+        expected: ${step3.expected}
+    - send_post:
+        url: ${base_url}/admin-api/ops/model/edit
+        headers:
+          Authorization: Bearer ${step4.token}
+        json:
+          companyWhitelist: ${step4.body.companyWhitelist}
+          id: ${step4.body.id}
+          modelName: ${step4.body.modelName}
+          modelIcon: ${step4.body.modelIcon}
+          status: ${step4.body.status}
+          billingMode: ${step4.body.billingMode}
+          billingUnit: ${step4.body.billingUnit}
+          description: ${step4.body.description}
+          modelType: ${step4.body.modelType}
+          effectiveDate: ${step4.body.effectiveDate}
+          pointsWarningValue: ${step4.body.pointsWarningValue}
+          estimatedCost: ${step4.body.estimatedCost}
+          systemPrice: ${step4.body.systemPrice}
+          reconModelCode: ${step4.body.reconModelCode}
+          billingConfig: ${step4.body.billingConfig}
+          minimumBillingConfig: ${step4.body.minimumBillingConfig}
+          effectiveTime: ${step4.body.effectiveTime}
+          influenceScope: ${step4.body.influenceScope}
+          remark: ${step4.body.remark}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200

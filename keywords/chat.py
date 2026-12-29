@@ -9,10 +9,10 @@ class ChatKeywords:
 
     对应接口契约（默认模块.swagger.json）：
       POST /admin-api/login                              -> 登录，token 在响应顶层
-      GET  /enterprise/chat/models                        -> 已授权可用的生文模型
-      POST /enterprise/chat/session                       -> 新建会话（绑定模型）
-      POST /enterprise/chat/completions                   -> SSE 流式对话
-      GET  /enterprise/chat/session/{sessionId}/messages  -> 会话消息（取助手回复）
+      GET  /admin-api/enterprise/chat/models                        -> 已授权可用的生文模型
+      POST /admin-api/enterprise/chat/session                       -> 新建会话（绑定模型）
+      POST /admin-api/enterprise/chat/completions                   -> SSE 流式对话
+      GET  /admin-api/enterprise/chat/session/{sessionId}/messages  -> 会话消息（取助手回复）
 
     前置条件中的「模型范围勾选」「充值到账」属于 UI 与数据准备，本关键字只覆盖
     「模型广场 -> 逐个调用已授权模型 -> 校验回复落库」这条主链路。
@@ -50,7 +50,7 @@ class ChatKeywords:
 
     def fetch_chat_models(self, models_var="chat_models"):
         """读取当前登录人可用（已授权）的生文模型，存入变量池。"""
-        resp = self.send_request("GET", "/enterprise/chat/models", headers=self._auth_headers())
+        resp = self.send_request("GET", "/admin-api/enterprise/chat/models", headers=self._auth_headers())
         body = self._assert_business_ok(resp, "查询可用生文模型")
         data = body.get("data")
         # 兼容 data 为 list / 分页对象两种返回形态
@@ -74,7 +74,7 @@ class ChatKeywords:
         # extra 用于后端要求附加字段（如 scene）时在 YAML 中临时补充，无需改代码
         payload.update(extra)
         resp = self.send_request(
-            "POST", "/enterprise/chat/session", headers=self._auth_headers(), json=payload
+            "POST", "/admin-api/enterprise/chat/session", headers=self._auth_headers(), json=payload
         )
         body = self._assert_business_ok(resp, "新建会话")
         data = body.get("data")
@@ -101,7 +101,7 @@ class ChatKeywords:
         payload.update(extra)
         resp = self.send_request(
             "POST",
-            "/enterprise/chat/completions",
+            "/admin-api/enterprise/chat/completions",
             headers=headers,
             json=payload,
             timeout=timeout,
@@ -132,7 +132,7 @@ class ChatKeywords:
         for _ in range(max(1, int(retries))):
             resp = self.send_request(
                 "GET",
-                f"/enterprise/chat/session/{sid}/messages",
+                f"/admin-api/enterprise/chat/session/{sid}/messages",
                 headers=self._auth_headers(),
                 params={"pageNum": 1, "pageSize": 50},
             )

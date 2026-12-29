@@ -1,0 +1,80 @@
+case:
+  name: SMK-25-05 政府端_费用概览汇总核对
+  description: |-
+    前置条件：
+    1.机关管理员登录账号
+    输入url：https://tec.vlanddigital.com/model-hub-admin
+    输入账号：<机关管理员测试账号>
+    输入密码：<对应测试密码>
+    点击「登录」
+    准备已结算的本机关企业调用和同口径汇总数据
+    操作步骤：
+    1.进入「费用概览」
+    2.选择相同统计范围，核对页面更新时间
+    3.切换页面提供的维度或渠道，核对企业汇总和金额
+    4.等待数据更新后刷新复核
+    预期结果：
+    汇总与对应期间及渠道一致，积分按生效汇率折算，仅展示本机关数据
+  online_readonly: true
+  setup:
+    - login_as:
+        role: government_admin
+  steps:
+    - send_post:
+        url: ${base_url}/admin-api/government/cost-overview/statistics
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          startMonth: ${month}
+          endMonth: ${month}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_summary:
+        checks:
+          fields:
+            - totalConsumptionPoints
+            - totalRechargeAmount
+          save:
+            totalConsumptionPoints: points
+            totalRechargeAmount: amount
+    - send_post:
+        url: ${base_url}/admin-api/government/cost-overview/recharge-consumption-trend
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          startMonth: ${month}
+          endMonth: ${month}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_summary:
+        checks:
+          fields:
+            - period
+            - pointsConsumption
+          sums:
+            pointsConsumption: points
+            rechargeAmount: amount
+    - send_post:
+        url: ${base_url}/admin-api/government/cost-overview/company-recharge-consumption-summary/page
+        headers:
+          Authorization: Bearer ${token}
+        json:
+          pageNum: 1
+          pageSize: 50
+          startMonth: ${month}
+          endMonth: ${month}
+    - assert_status: 200
+    - assert_jsonpath:
+        path: $.code
+        expected: 200
+    - assert_summary:
+        checks:
+          fields:
+            - companyId
+            - totalRechargeAmount
+          sums:
+            totalRechargeAmount: amount

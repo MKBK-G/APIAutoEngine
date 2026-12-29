@@ -23,6 +23,17 @@ class HttpClient:
     def request(self, method: str, url: str, **kwargs: Any) -> requests.Response:
         # 统一在此处拼接 URL 并兜底超时，调用方无需关心
         url = self._build_url(url)
+        from urllib.parse import unquote, urlsplit
+        parsed = urlsplit(url)
+        path = unquote(parsed.path).rstrip("/")
+        if parsed.hostname == "tec.vlanddigital.com" and "/enterprise/open-api-key/" in path:
+            kwargs["allow_redirects"] = False
+            action = path.split("/enterprise/open-api-key/", 1)[1]
+            if action.split("/")[0] in {"add", "reset", "delete"}:
+                raise ValueError("TEC 禁止创建、重置或删除密钥")
+            if action == "status" and (method.upper() != "POST" or
+                    (kwargs.get("json") or {}).get("status") not in ("NORMAL", "DISABLED")):
+                raise ValueError("仅允许企业密钥启停")
         kwargs.setdefault("timeout", self.timeout)
         return self.session.request(method.upper(), url, **kwargs)
 
